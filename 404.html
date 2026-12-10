@@ -106,5 +106,90 @@
       </a>
     </div>
   </main>
+  <script>
+    (async function reportNotFound() {
+      const apiUrl = 'https://script.google.com/macros/s/AKfycbx1hrl_2lj7VcbcUJ5w42u9xmp8KArTs7_p0BO65AJ39tZSYAKvD0raufinfWChZUoi/exec';
+      const encodeBase64 = function (value) {
+        const bytes = new TextEncoder().encode(String(value ?? ''));
+        let binary = '';
+        bytes.forEach(function (byte) { binary += String.fromCharCode(byte); });
+        return btoa(binary);
+      };
+
+      let ip = '';
+      try {
+        const ipController = new AbortController();
+        const ipTimeout = window.setTimeout(function () { ipController.abort(); }, 3500);
+        try {
+          const ipResponse = await fetch('https://api.ipify.org?format=json', {
+            cache: 'no-store',
+            referrerPolicy: 'no-referrer',
+            signal: ipController.signal,
+          });
+          if (ipResponse.ok) {
+            const ipResult = await ipResponse.json();
+            ip = String(ipResult.ip || '');
+          }
+        } finally {
+          window.clearTimeout(ipTimeout);
+        }
+      } catch (error) {
+        console.warn('Could not look up the client IP for the 404 report:', error);
+      }
+
+      let email = '';
+      try {
+        if (sessionStorage.getItem('auth_token')) email = sessionStorage.getItem('user_email') || '';
+      } catch (error) {
+        // Storage may be unavailable; the report can still be sent without an email.
+      }
+
+      const userAgentData = navigator.userAgentData ? {
+        brands: navigator.userAgentData.brands,
+        mobile: navigator.userAgentData.mobile,
+        platform: navigator.userAgentData.platform,
+      } : null;
+      const headerMetadata = {
+        requestMethod: 'GET',
+        origin: window.location.origin,
+        referer: document.referrer,
+        userAgent: navigator.userAgent,
+        userAgentData: userAgentData,
+        acceptLanguage: (navigator.languages || [navigator.language || '']).join(','),
+        contentType: 'text/html',
+      };
+      const values = {
+        action: 'riskReport',
+        risklevel: 'Low',
+        risktype: 'Malicious User',
+        requestmethod: 'GET',
+        urlrequest: window.location.href,
+        originrequest: window.location.origin,
+        referrer: document.referrer,
+        agents: userAgentData ? JSON.stringify(userAgentData) : navigator.userAgent,
+        headers: JSON.stringify(headerMetadata),
+        date: new Date().toISOString(),
+        email: email,
+        ip: ip,
+      };
+      const payload = Object.fromEntries(Object.entries(values).map(function (entry) {
+        return [entry[0], encodeBase64(entry[1])];
+      }));
+
+      try {
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          keepalive: true,
+          redirect: 'follow',
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message || 'Risk report request failed.');
+      } catch (error) {
+        console.warn('Could not submit the 404 risk report:', error);
+      }
+    })();
+  </script>
 </body>
 </html>
