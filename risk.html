@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eff7ff">
+  <title>Risk Alert Logs | Document Registry and Monitoring System</title>
+  <link rel="stylesheet" href="https://cdn.datatables.net/3.1.6/css/dataTables.dataTables.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+  <style>
+    :root { --navy:#122d50; --blue:#1264e8; --blue-dark:#0b53c8; --ink:#234363; --muted:#7186a1; --line:#dce7f2; --pale:#f4f9ff; --white:#fff; font-family:Inter,"Segoe UI",Arial,sans-serif; color:var(--navy); }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:#f2f7fc; }
+    button,input,select,textarea { font:inherit; }
+    button { cursor:pointer; }
+    .topbar { height:68px; position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; padding:0 28px; background:#fff; border-bottom:1px solid var(--line); }
+    .brand {height: 38px; display:flex; align-items:center; gap:12px;  }
+    .brand img{flex:1;width:100%; height:100%; object-fit:contain;}
+    .brand-mark { width:36px; height:36px; display:grid; place-items:center; color:white; background:var(--navy); font-size:10px; font-weight:900; }
+    .brand-title { margin:0; font-size:14px; font-weight:800; }
+    .brand-sub { margin:3px 0 0; color:var(--muted); font-size:10px; }
+    .top-actions { display:flex; align-items:center; gap:15px; }
+    .user-chip { color:#526b88; font-size:12px; font-weight:700; }
+    .logout { min-height:38px; padding:0 14px; border:1px solid #cfdae7; color:#344f70; background:#fff; font-size:12px; font-weight:800; }
+    .logout:hover:not(:disabled) { color:#a43333; border-color:#d99a9a; }
+    .logout:disabled { cursor:wait; opacity:.6; }
+    .app-layout { min-height:calc(100vh - 68px); display:grid; grid-template-columns:230px minmax(0,1fr); }
+    .sidebar { padding:24px 14px; background:#fff; border-right:1px solid var(--line); }
+    .side-label { margin:0 10px 12px; color:#8a9db2; font-size:9px; font-weight:900; letter-spacing:1.4px; text-transform:uppercase; }
+    .sidebar-profile { margin:0 10px 22px; padding-bottom:18px; border-bottom:1px solid var(--line); }
+    .sidebar-profile .side-label { margin:0 0 11px; }
+    .sidebar-profile-name { display:block; overflow:hidden; color:var(--navy); font-size:13px; font-weight:800; line-height:1.4; text-overflow:ellipsis; }
+    .sidebar-profile-designation,.sidebar-profile-role { display:block; margin-top:4px; overflow:hidden; color:var(--muted); font-size:11px; line-height:1.4; text-overflow:ellipsis; }
+    .sidebar-profile-role { color:#526b88; font-weight:700; }
+    .nav-link { width:100%; min-height:43px; display:flex; align-items:center; gap:10px; margin:3px 0; padding:0 11px; border:1px solid transparent; color:#506985; background:transparent; text-align:left; font-size:12px; font-weight:700; }
+    .nav-link:hover,.nav-link.active { color:#075ddd; background:#eef6ff; border-color:#d6e8fc; }
+    .sidebar a.nav-link,.sidebar a.nav-link:hover,.sidebar a.nav-link:visited { text-decoration:none; }
+    .material-symbols-rounded { display:inline-block; font-size:20px; font-weight:normal; line-height:1; font-style:normal; letter-spacing:normal; text-transform:none; white-space:nowrap; word-wrap:normal; direction:ltr; font-feature-settings:'liga'; -webkit-font-feature-settings:'liga'; -webkit-font-smoothing:antialiased; vertical-align:middle; }
+    .nav-icon { width:20px; flex:0 0 20px; text-align:center; font-size:19px; }
+    .button-icon { font-size:16px; }
+    .spin { animation:spin .8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .main { min-width:0; padding:30px clamp(18px,3vw,42px) 48px; }
+    .page-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:22px; }
+    .report-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+    .report-period {margin-top: 18px; min-height:41px; min-width:165px; padding:0 34px 0 12px; border:1px solid #cbd9e8; color:#385675; background:#fff; font:inherit; font-size:12px; font-weight:700; }
+    .report-setting-feedback { margin-top:18px; color:#526b88; font-size:11px; opacity:0; transition:opacity .6s ease; }
+    .report-setting-feedback.visible { opacity:1; }
+    .report-setting-feedback.success { color:#14745d; }
+    .report-setting-feedback.error { color:#a43333; }
+    .date-range { display:flex; align-items:center; gap:8px; }
+    .date-range .field { width:150px; }
+    .date-range .field label { display:block; margin:0 0 4px; color:#526b88; font-size:10px; font-weight:700; }
+    .date-range input { width:100%; min-height:38px; padding:6px 8px; border:1px solid #cbd9e8; color:var(--navy); background:#fff; font:inherit; font-size:11px; }
+    .eyebrow { margin:0 0 7px; color:var(--blue); font-size:9px; font-weight:900; letter-spacing:1.4px; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(24px,3vw,34px); letter-spacing:-1px; }
+    .page-description { margin:7px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
+    .primary { min-height:41px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 15px; border:1px solid var(--blue); color:white; background:var(--blue); font-size:12px; font-weight:800; }
+    .primary:hover { background:var(--blue-dark); }
+    .secondary { display: flex;
+    align-items: center; min-height:38px; padding:0 13px; border:1px solid #cbd9e8; color:#385675; background:white; font-size:12px; font-weight:700; }
+    .danger { min-height:38px; padding:0 13px; border:1px solid #e4bcbc; color:#a43333; background:#fffafa; font-size:12px; font-weight:700; display: flex;
+    align-items: center;}
+    .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:0; }
+    .category-stats { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .status-summary-panel { margin-bottom:21px; }
+    .status-summary-content { padding:14px 16px 16px; }
+    .status-summary-content[hidden] { display:none; }
+    .status-summary-heading { margin:0; color:var(--navy); font-size:14px; font-weight:800; }
+    .status-summary-toggle { min-width:112px; justify-content:center; gap:7px; }
+    .stat-card { width:100%; min-height:104px; padding:15px 16px; color:inherit; background:white; border:1px solid var(--line); font:inherit; text-align:left; cursor:pointer; }
+    .stat-card:hover { border-color:#9bbce2; background:#f8fbff; }
+    .category-reset-card:hover { border-color:var(--line); background:white; }
+    .stat-card[aria-pressed="true"] { border-color:var(--blue); background:#edf5ff; box-shadow:inset 0 0 0 1px var(--blue); }
+    .stat-card[aria-pressed="true"] .stat-label { color:var(--blue-dark); }
+    .stat-card:focus-visible { outline:3px solid rgba(27,104,214,.28); outline-offset:2px; }
+    .stat-label { display:block; color:var(--navy); font-size:12px; font-weight:800; line-height:1.35; }
+    .stat-subtitle { display:block; min-height:14px; margin-top:3px; color:var(--muted); font-size:10px; font-weight:600; line-height:1.35; }
+    .stat-value { display:block; margin-top:9px; color:var(--blue); font-size:21px; font-weight:800; }
+    .summary-count-spinner { display:inline-block; width:19px; height:19px; border:2px solid #dbe5f1; border-top-color:var(--blue); border-radius:50%; animation:spin .8s linear infinite; vertical-align:middle; }
+    .panel { background:white; border:1px solid var(--line); }    .risk-log-empty { min-height:260px; display:grid; place-content:center; justify-items:center; padding:32px; color:var(--muted); text-align:center; }
+    .risk-log-empty .material-symbols-rounded { color:#8da3bd; font-size:38px; }
+    .risk-log-empty p { margin:12px 0 0; font-size:13px; }
+    .risk-filter-toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 16px 0; }
+    .risk-filter-controls { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:10px; }
+    .risk-filter-toolbar .dt-length { margin:0; }
+    .risk-filter-toolbar .dt-length select { min-height:36px; margin:0 5px; padding:0 8px; border:1px solid #cbd9e8; color:var(--navy); background:white; }
+    .risk-filter-toolbar .registry-filter-field select { min-width:170px; }
+    #risk-table { min-width:1200px; }
+    #risk-table td { max-width:300px; overflow-wrap:anywhere; vertical-align:top; }
+    #risk-table td:first-child { white-space:nowrap; }
+    .risk-details-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .risk-detail { min-width:0; padding:11px 12px; border:1px solid var(--line); background:#f7faff; }
+    .risk-detail-label { display:block; margin-bottom:5px; color:var(--muted); font-size:9px; font-weight:800; letter-spacing:.5px; text-transform:uppercase; }
+    .risk-detail-value { display:block; color:var(--navy); font-size:11px; line-height:1.5; overflow-wrap:anywhere; white-space:pre-wrap; }
+    @media(max-width:600px) { .risk-details-grid { grid-template-columns:1fr; } }
+    @media(max-width:700px) { .risk-filter-toolbar { align-items:stretch; flex-direction:column; }.risk-filter-controls { align-items:stretch; flex-direction:column; }.risk-filter-toolbar .registry-filter-field { align-items:stretch; flex-direction:column; }.risk-filter-toolbar .registry-filter-field select,.risk-filter-toolbar .registry-filter-field input { width:100%;min-width:0; } }
+    .panel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:17px 19px; border-bottom:1px solid var(--line); }
+    .panel-head h2 { margin:0; font-size:15px; }
+    .panel-title-group { display:flex; align-items:center; gap:12px; min-width:0; }
+    .table-wrap { padding:12px 16px 18px; overflow-x:auto; }
+    .registry-filter-toolbar { display:flex; align-items:center; justify-content:space-between; gap:14px; margin:0 0 12px; }
+    .registry-page-length { flex:0 0 auto; }
+    .registry-page-length .dt-length { margin:0; }
+    .registry-more-filters { flex:0 0 auto; gap:7px; white-space:nowrap; }
+    .registry-table-filters { display:flex; align-items:center; justify-content:flex-end; gap:10px; margin-left:auto; }
+    .registry-filter-actions { display:flex; align-items:center; gap:10px; }
+    .registry-filter-buttons { display:flex; align-items:center; gap:8px; }
+    .registry-filter-field { display:flex; align-items:center; gap:7px; color:#526b88; font-size:11px; font-weight:700; white-space:nowrap; }
+    .registry-filter-field select,.registry-filter-field input { height:36px; min-width:145px; padding:0 10px; border:1px solid #cbd9e8; border-radius:0; color:var(--navy); background:#fff; font:inherit; font-weight:500; }
+    .registry-filter-field input { width:220px; }
+    .registry-advanced-filters { display:flex; align-items:center; gap:12px; margin:-2px 0 12px; padding:11px 12px; border:1px solid var(--line); background:#f8fbff; }
+    .registry-advanced-filters[hidden] { display:none; }
+    .registry-advanced-filter-fields { display:flex; flex:1 1 auto; align-items:center; gap:12px; }
+    .registry-filter-close { display:grid; flex:0 0 34px; width:34px; height:34px; place-items:center; margin-left:auto; padding:0; border:1px solid transparent; color:#73859a; background:transparent; }
+    .registry-filter-close:hover { border-color:#d6e1ec; color:var(--navy); background:#fff; }
+    .dt-search { display:none !important; }
+    .table-loading-cell { height:250px !important; padding:0 !important; color:#60758c !important; background:#fff; text-align:center !important; vertical-align:middle !important; }
+    .table-loading-content { min-height:250px; display:grid; align-content:center; justify-items:center; gap:14px; font-size:14px; }
+    .registry-loader { width:34px; height:34px; border:4px solid #dcebe6; border-top-color:#087a59; border-right-color:#087a59; border-radius:50%; animation:registry-loader-spin .8s linear infinite; }
+    @keyframes registry-loader-spin { to { transform:rotate(360deg); } }
+    #registry-table { width:100%; min-width:1150px; font-size:11px; }
+    #account-table { width:100%; min-width:1000px; font-size:11px; }
+    table.dataTable thead th { color:#435e7d; font-size:10px; }
+    table.dataTable tbody td { color:#39536f; vertical-align:middle; }
+    .status-badge { display:inline-block; padding:5px 7px; border:1px solid #cfe1f3; color:#245987; background:#f0f7ff; white-space:nowrap; font-size:10px; font-weight:700; }
+    .status-badge.inactive { border-color:#edcccc; color:#9b3838; background:#fff3f3; }
+    .category-badge { display:inline-flex; min-height:25px; align-items:center; justify-content:center; padding:4px 8px; border:1px solid transparent; white-space:nowrap; font-size:10px; font-weight:800; letter-spacing:.25px; }
+    .category-rush { border-color:#f2c5c2; color:#a52822; background:#fff0ef; }
+    .category-priority { border-color:#c6dcfa; color:#1757a6; background:#edf5ff; }
+    .category-routinary { border-color:#bee4d1; color:#187044; background:#edf9f2; }
+    .row-actions { display:flex; gap:4px; white-space:nowrap; }
+    .row-action { min-height:27px; display:inline-flex; align-items:center; gap:3px; padding:0 7px; border:1px solid #d4dfeb; color:#395673; background:white; font-size:9px; font-weight:700; }
+    .row-action:hover { color:var(--blue); border-color:#9cc4f0; }
+    .row-action.delete:hover { color:#a43333; border-color:#dfaaaa; }
+    .content-panel { padding:22px; }
+    .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; max-width:900px; }
+    .field { min-width:0; }
+    .field.full { grid-column:1/-1; }
+    .field label { display:block; margin-bottom:6px; color:#355270; font-size:11px; font-weight:800; }
+    .field input,.field select,.field textarea { width:100%; min-height:42px; padding:9px 11px; border:1px solid #cbd9e8; border-radius:0; color:var(--navy); background:white; outline:none; font-size:12px; }
+    .field textarea { min-height:90px; resize:vertical; }
+    .field input:focus,.field select:focus,.field textarea:focus { border-color:var(--blue); box-shadow:0 0 0 3px #1264e81c; }
+    .field input[readonly] { color:#6b8098; background:#f3f7fb; }
+    .password-input-wrap { position:relative; }
+    .password-input-wrap input { padding-right:44px; }
+    .password-toggle { position:absolute; top:5px; right:5px; width:32px; height:32px; display:grid; place-items:center; padding:0; border:0; color:#526b88; background:transparent; }
+    .password-toggle:hover,.password-toggle:focus-visible { color:var(--blue); background:#eef6ff; }
+    .password-toggle .material-symbols-rounded { font-size:19px; }
+    .password-strength { margin-top:9px; }
+    .strength-label { display:block; margin-bottom:7px; color:var(--muted); font-size:10px; line-height:1.45; }
+    .strength-meter { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+    .strength-segment { height:8px; background:#edf2f7; transition:background-color .18s ease; }
+    .password-strength[data-strength="weak"] .strength-segment:nth-child(-n+1) { background:#dc3545; }
+    .password-strength[data-strength="normal"] .strength-segment:nth-child(-n+2) { background:#f39a32; }
+    .password-strength[data-strength="strong"] .strength-segment:nth-child(-n+3) { background:#198754; }
+    .form-actions { display:flex; gap:9px; margin-top:19px; }
+    .form-note { margin:0 0 18px; color:var(--muted); font-size:11px; line-height:1.55; }
+    .feedback { display:none; margin:14px 0 0; padding:11px 13px; border-left:3px solid #d5a43f; color:#755b28; background:#fff7e8; font-size:11px; }
+    .feedback.show { display:block; }
+    .feedback.success { border-left-color:#18846e; color:#245f51; background:#eaf8f4; }
+    .hidden { display:none !important; }
+    dialog { width:min(680px,calc(100% - 28px)); max-height:90vh; padding:0; border:1px solid #d7e2ee; border-radius:0; color:var(--navy); box-shadow:0 28px 90px #102c4b4a; }
+    dialog::backdrop { background:#132c4770; }
+    .dialog-head { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:17px 20px; border-bottom:1px solid var(--line); }
+    .dialog-head h2 { margin:0; font-size:17px; }
+    .dialog-close { width:32px; height:32px; border:1px solid var(--line); color:#526b88; background:white; font-size:18px; }
+    .dialog-body { padding:20px; overflow:auto; }
+    .dialog-footer { display:flex; justify-content:flex-start; padding:14px 22px; border-top:1px solid var(--line); background:#f8fbff; }
+    .delete-confirm-dialog { width:min(460px,calc(100% - 28px)); }
+    .idle-warning-dialog { width:min(440px,calc(100% - 28px)); }
+    .idle-warning-copy { margin:0; color:#526b88; font-size:13px; line-height:1.65; text-align:center; }
+    .idle-warning-countdown { display:block; margin:10px 0 0; color:var(--blue); font-size:36px; font-weight:800; text-align:center; }
+    .idle-warning-footer { justify-content:center; }
+    .delete-confirm-copy { margin:0; color:var(--muted); font-size:12px; line-height:1.6; }
+    .delete-confirm-summary { display:block; margin-top:12px; padding:11px 12px; overflow-wrap:anywhere; color:var(--navy); background:#f3f7fb; font-size:12px; font-weight:700; }
+    .delete-confirm-footer { justify-content:flex-end; gap:9px; }
+    .record-details-dialog { width:min(900px,calc(100% - 28px)); }
+    .record-detail-hero { padding:4px 0 19px; border-bottom:1px solid var(--line); }
+    .record-detail-hero h2 { margin:0; color:var(--navy); font-size:clamp(20px,3vw,28px); line-height:1.3; }
+    .record-detail-description { margin:9px 0 0; color:#526b88; font-size:13px; line-height:1.6; white-space:pre-wrap; }
+    .record-detail-badges { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:14px; }
+    .record-control-badge { display:inline-flex; min-height:25px; align-items:center; padding:4px 9px; color:#344f70; background:#f2f6fb; border:1px solid #dce7f2; font-size:10px; font-weight:800; }
+    .record-timeline-heading { margin:0 0 12px; color:var(--navy); font-size:15px; }
+    .timeline-entry { display:grid; grid-template-columns:145px minmax(0,1fr); }
+    .timeline-date { position:relative; padding:16px 18px 20px 0; border-right:1px solid #dce7f2; color:#526b88; text-align:right; }
+    .timeline-date::after { content:""; position:absolute; top:19px; right:-6px; width:11px; height:11px; border:2px solid white; border-radius:50%; background:var(--blue); box-shadow:0 0 0 1px #b6d4f6; }
+    .timeline-date strong,.timeline-date span { display:block; }
+    .timeline-date strong { font-size:12px; }
+    .timeline-date span { margin-top:4px; color:var(--muted); font-size:10px; }
+    .timeline-card { margin:0 0 12px 18px; padding:14px 16px; border:1px solid var(--line); background:white; }
+    .timeline-card h4 { margin:0; color:var(--navy); font-size:13px; line-height:1.45; }
+    .timeline-details { margin-top:10px; color:#526b88; font-size:11px; line-height:1.55; }
+    .timeline-detail-line { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .timeline-detail-line strong  {
+    color: #355270;
+    font-weight: 500;
+}
+.action-buttons { display:flex; gap:9px; }
+    .timeline-empty { padding:20px; border:1px dashed #cbd9e8; color:var(--muted); font-size:12px; text-align:center; }
+    @media(max-width:600px) { .timeline-entry{grid-template-columns:90px minmax(0,1fr)}.timeline-date{padding-right:12px}.timeline-card{margin-left:12px;padding:12px}.record-details-dialog .dialog-body{padding:16px} }
+    .danger:disabled { cursor:wait; opacity:.65; }
+    .session-loading { min-height:calc(100vh - 68px); display:grid; place-items:center; padding:24px; background:#f2f7fc; }
+    .session-loading-card { width:min(390px,100%); padding:32px 28px 28px; border:1px solid var(--line); background:#fff; box-shadow:0 16px 42px rgba(29,76,122,.10); text-align:center; }
+    .session-spinner { display:block; width:38px; height:38px; margin:0 auto; border:3px solid #dceafb; border-top-color:var(--blue); border-radius:50%; animation:session-spin .8s linear infinite; }
+    .session-loading-title { margin:17px 0 5px; color:var(--navy); font-size:15px; font-weight:800; }
+    .session-loading-copy { margin:0; color:var(--muted); font-size:11px; line-height:1.5; }
+    .session-progress { height:5px; margin-top:21px; overflow:hidden; background:#eaf1f8; }
+    .session-progress::after { content:""; display:block; width:38%; height:100%; background:var(--blue); animation:session-progress 1.35s ease-in-out infinite; }
+    @keyframes session-spin { to { transform:rotate(360deg); } }
+    @keyframes session-progress { 0% { transform:translateX(-110%); } 100% { transform:translateX(290%); } }
+    .access-denied { min-height:calc(100vh - 68px); display:grid; place-items:center; padding:24px; }
+    .access-denied-card { width:min(520px,100%); padding:32px; border:1px solid var(--line); background:white; text-align:center; }
+    @media(max-width:980px) { .app-layout{grid-template-columns:190px minmax(0,1fr)} .stats{grid-template-columns:repeat(2,minmax(0,1fr))} }
+    @media(max-width:700px) { .topbar{height:60px;padding:0 14px}.session-loading{min-height:calc(100vh - 60px)}.access-denied{min-height:calc(100vh - 60px)}.session-loading-card{padding:28px 22px}.brand-sub{display:none}.user-chip{display:none}.app-layout{display:block}.sidebar{display:flex;align-items:stretch;gap:4px;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);overflow:auto}.sidebar>.side-label{display:none}.sidebar-profile{flex:0 0 190px;align-self:center;margin:0 8px 0 0;padding:0 12px 0 0;border-right:1px solid var(--line);border-bottom:0}.sidebar-profile .side-label{display:block;margin-bottom:6px}.sidebar-profile-name{font-size:11px}.sidebar-profile-designation,.sidebar-profile-role{font-size:10px}.nav-link{width:auto;min-width:max-content;margin:0;padding:0 10px}.main{padding:22px 13px 36px}.page-head{align-items:flex-start;flex-direction:column}.page-head .primary{width:100%}.panel-head{align-items:flex-start;flex-direction:column}.table-wrap{padding:9px}.registry-filter-toolbar{align-items:stretch;flex-direction:column}.registry-page-length .dt-length{display:flex;align-items:center;justify-content:flex-start}.registry-filter-actions{align-items:stretch;flex-direction:column}.registry-table-filters{align-items:stretch;flex-direction:column;margin-left:0}.registry-filter-field{align-items:flex-start;flex-direction:column;white-space:normal}.registry-filter-field select,.registry-filter-field input{width:100%;min-width:0}.registry-filter-buttons{justify-content:flex-end;flex-wrap:wrap}.registry-advanced-filters{align-items:stretch;flex-direction:row;gap:8px}.registry-advanced-filter-fields{align-items:stretch;flex-direction:column}.registry-advanced-filter-fields .registry-filter-field{width:100%}.registry-filter-close{align-self:flex-start}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.stats{gap:8px}.stat-card{padding:13px;min-height:77px}.stat-value{font-size:18px} }
+    @media(prefers-reduced-motion:reduce) { .session-spinner,.session-progress::after,.registry-loader,.summary-count-spinner { animation:none; } .session-progress::after { width:65%; } .report-setting-feedback { transition:none; } }
+  </style>
+  <script src="maintenance-guard.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="assets/images/PRO8.png"/><div><p class="brand-title">Document Registry and Monitoring System</p><p class="brand-sub">Document traceability. Clear accountability.</p></div></div>
+    <div class="top-actions"><span class="user-chip" id="user-chip">Checking session…</span><button class="logout" id="logout-button" type="button" disabled><span class="material-symbols-rounded button-icon" aria-hidden="true">logout</span> Log out</button></div>
+  </header>
+  <main id="loading-view" class="session-loading" role="status" aria-live="polite" aria-busy="true">
+    <div class="session-loading-card">
+      <span class="session-spinner" aria-hidden="true"></span>
+      <p class="session-loading-title">Checking your session</p>
+      <p class="session-loading-copy">Verifying administrator access before loading Risk Alert Logs.</p>
+      <div class="session-progress" aria-hidden="true"></div>
+    </div>
+  </main>
+  <div id="app-layout" class="app-layout hidden">
+     <aside class="sidebar">
+      <div class="sidebar-profile" aria-label="Signed-in user profile">
+        <p class="side-label" id="sidebar-profile-label">User Profile</p>
+        <strong class="sidebar-profile-name" id="sidebar-profile-name">Loading profile…</strong>
+        <span class="sidebar-profile-designation" id="sidebar-profile-designation"></span>
+        <!-- <span class="sidebar-profile-role" id="sidebar-profile-role"></span> -->
+      </div>
+      <p class="side-label" data-role-menu="registry">Workspace</p>
+      <a class="nav-link" href="dashboard.html" data-role-menu="registry" data-panel="registry-panel"><span class="material-symbols-rounded nav-icon" aria-hidden="true">inventory_2</span>Document Registry</a>
+      <a class="nav-link" href="analytics.html" data-role-menu="analytics"><span class="material-symbols-rounded nav-icon" aria-hidden="true">analytics</span>Analytics Report</a>
+      <p class="side-label" data-role-menu="administrator">Administration</p>
+      <a class="nav-link" href="account.html" data-role-menu="administrator"><span class="material-symbols-rounded nav-icon" aria-hidden="true">manage_accounts</span>Account Management</a>
+      <button class="nav-link" type="button" data-role-menu="administrator" data-dialog="settings-dialog" disabled><span class="material-symbols-rounded nav-icon" aria-hidden="true">settings</span>System Settings</button>
+      <a class="nav-link active" href="risk.html" data-role-menu="administrator" aria-current="page"><span class="material-symbols-rounded nav-icon" aria-hidden="true">warning</span>Risk Alerts</a>
+      <button class="nav-link" data-dialog="profile-dialog"><span class="material-symbols-rounded nav-icon" aria-hidden="true">person</span>Update profile</button>
+      <button class="nav-link" data-dialog="password-dialog"><span class="material-symbols-rounded nav-icon" aria-hidden="true">lock</span>Update password</button>
+    </aside>
+    <main class="main">
+      <section class="view-panel">
+        <div class="page-head"><div><p class="eyebrow">ADMINISTRATION</p><h1>Risk Alert Logs</h1><p class="page-description">Review system risk alerts and activity logs.</p></div></div>
+        <section class="panel risk-log-panel" aria-labelledby="risk-log-heading">
+          <div class="panel-head"><h2 id="risk-log-heading">Risk Alert Logs</h2><button class="secondary" id="reload-risk-logs" type="button"><span class="material-symbols-rounded button-icon" aria-hidden="true">refresh</span>Reload table</button></div>
+          <div class="risk-filter-toolbar"><div class="registry-page-length" id="risk-page-length"></div><div class="risk-filter-controls"><label class="registry-filter-field" for="risk-level-filter">Risk level<select id="risk-level-filter"><option value="">All risk levels</option></select></label><label class="registry-filter-field" for="risk-type-filter">Risk type<select id="risk-type-filter"><option value="">All risk types</option></select></label><label class="registry-filter-field" for="risk-search">Search<input id="risk-search" type="search" placeholder="Search risk alerts…" autocomplete="off"></label></div></div>
+          <div class="table-wrap" id="risk-table-wrap" aria-busy="true"><table id="risk-table" class="display"><thead><tr><th>ID</th><th>Date</th><th>Risk Level</th><th>Risk Type</th><th>Request Method</th><th>URL Request</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="risk-view-dialog" class="record-details-dialog" aria-labelledby="risk-view-title"><div class="dialog-head"><h2 id="risk-view-title">Risk alert details</h2><button type="button" class="dialog-close" data-close-dialog="risk-view-dialog" aria-label="Close"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></div><div class="dialog-body"><div id="risk-view-content" class="risk-details-grid"></div></div><div class="dialog-footer"><button class="secondary" type="button" data-close-dialog="risk-view-dialog">Close</button></div></dialog>
+  <dialog id="risk-delete-dialog" class="delete-confirm-dialog" aria-labelledby="risk-delete-title"><div class="dialog-head"><h2 id="risk-delete-title">Delete risk alert?</h2><button type="button" class="dialog-close" data-close-dialog="risk-delete-dialog" aria-label="Close"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></div><div class="dialog-body"><p class="delete-confirm-copy">This permanently deletes the selected risk alert log.</p><strong class="delete-confirm-summary" id="risk-delete-summary"></strong><p class="feedback" id="risk-delete-feedback" role="status" aria-live="polite"></p></div><div class="dialog-footer delete-confirm-footer"><button class="secondary" type="button" data-close-dialog="risk-delete-dialog">Cancel</button><button class="danger" type="button" id="confirm-risk-delete"><span class="material-symbols-rounded button-icon" aria-hidden="true">delete</span>Delete risk log</button></div></dialog>
+
+  <dialog id="profile-dialog" aria-labelledby="profile-dialog-title">
+    <div class="dialog-head"><h2 id="profile-dialog-title">Update profile</h2><button type="button" class="dialog-close" data-close-dialog="profile-dialog" aria-label="Close"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></div>
+    <div class="dialog-body">
+        <p class="form-note">You can update your basic profile information, rank, and office. Email, role, and account status are managed by an administrator.</p>
+        <form id="profile-form">
+          <div class="form-grid">
+            <div class="field"><label for="profile-firstname">First name</label><input id="profile-firstname" maxlength="80" required></div>
+            <div class="field"><label for="profile-middlename">Middle name</label><input id="profile-middlename" maxlength="80"></div>
+            <div class="field"><label for="profile-lastname">Last name</label><input id="profile-lastname" maxlength="80" required></div>
+            <div class="field"><label for="profile-qualifier">Qualifier</label><input id="profile-qualifier" maxlength="30" placeholder="Jr., Sr., III"></div>
+            <div class="field"><label for="profile-rank">Rank</label><select id="profile-rank" required disabled><option value="">Loading ranks…</option></select></div>
+            <div class="field"><label for="profile-designation">Designation</label><input id="profile-designation" maxlength="120" required></div>
+            <div class="field"><label for="profile-mobile">Mobile number</label><input id="profile-mobile" type="tel" autocomplete="tel" maxlength="30"></div>
+            <div class="field"><label for="profile-office">Office</label><select id="profile-office" required disabled><option value="">Loading offices…</option></select></div>
+          </div>
+          <p id="profile-feedback" class="feedback" role="status"></p>
+        </form>
+    </div>
+    <div class="dialog-footer"><button class="primary" type="submit" form="profile-form">Save profile</button></div>
+  </dialog>
+
+  <dialog id="password-dialog" aria-labelledby="password-dialog-title">
+    <div class="dialog-head"><h2 id="password-dialog-title">Update password</h2><button type="button" class="dialog-close" data-close-dialog="password-dialog" aria-label="Close"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></div>
+    <div class="dialog-body">
+        <p class="form-note">Choose a new password with at least 12 characters. You’ll need to sign in again after changing it.</p>
+        <form id="password-form">
+          <div class="form-grid">
+            <div class="field full"><label for="current-password">Current password</label><div class="password-input-wrap"><input id="current-password" type="password" autocomplete="current-password" required><button class="password-toggle" type="button" data-toggle-password="current-password" aria-label="Show current password" title="Show password"><span class="material-symbols-rounded" aria-hidden="true">visibility</span></button></div></div>
+            <div class="field"><label for="new-password">New password</label><div class="password-input-wrap"><input id="new-password" type="password" autocomplete="new-password" minlength="12" maxlength="1024" aria-describedby="password-strength-label" required><button class="password-toggle" type="button" data-toggle-password="new-password" aria-label="Show new password" title="Show password"><span class="material-symbols-rounded" aria-hidden="true">visibility</span></button></div></div>
+            <div class="field"><label for="confirm-password">Confirm new password</label><div class="password-input-wrap"><input id="confirm-password" type="password" autocomplete="new-password" minlength="12" maxlength="1024" required><button class="password-toggle" type="button" data-toggle-password="confirm-password" aria-label="Show confirm password" title="Show password"><span class="material-symbols-rounded" aria-hidden="true">visibility</span></button></div></div>
+            <div class="field full"><div id="password-strength" class="password-strength" data-strength="empty"><span id="password-strength-label" class="strength-label" aria-live="polite">Strong = 16+ characters with uppercase, lowercase, a number, and a symbol. Use at least 12 characters.</span><div class="strength-meter" role="img" aria-label="Password strength: empty"><span class="strength-segment"></span><span class="strength-segment"></span><span class="strength-segment"></span></div></div></div>
+          </div>
+          <p id="password-feedback" class="feedback" role="status"></p>
+        </form>
+    </div>
+    <div class="dialog-footer"><button class="primary" type="submit" form="password-form">Update password</button></div>
+  </dialog>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-dialog-title">
+    <div class="dialog-head"><h2 id="settings-dialog-title">System Settings</h2><button type="button" class="dialog-close" data-close-dialog="settings-dialog" aria-label="Close"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></div>
+    <div class="dialog-body">
+      <p class="form-note">Manage registration, password recovery, maintenance mode, and session timeout for the system.</p>
+      <form id="settings-form">
+        <div class="form-grid">
+          <div class="field"><label for="setting-allow-registration">Allow registration</label><select id="setting-allow-registration" required><option value="true">True</option><option value="false">False</option></select></div>
+          <div class="field"><label for="setting-allow-forgot-password">Allow forgot password</label><select id="setting-allow-forgot-password" required><option value="true">True</option><option value="false">False</option></select></div>
+          <div class="field"><label for="setting-maintenance-mode">Maintenance mode</label><select id="setting-maintenance-mode" required><option value="true">True</option><option value="false">False</option></select></div>
+          <div class="field"><label for="setting-timeout-session">Session timeout (seconds)</label><input id="setting-timeout-session" type="number" min="1" step="1" inputmode="numeric" required></div>
+          <div class="field full"><label for="setting-maintenance-message">Maintenance message</label><textarea id="setting-maintenance-message" rows="5" maxlength="2000"></textarea></div>
+        </div>
+        <p id="settings-feedback" class="feedback" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+    <div class="dialog-footer"><button class="secondary" type="button" data-close-dialog="settings-dialog">Cancel</button>&nbsp;<button class="primary" type="submit" id="save-settings-button" form="settings-form">Save settings</button></div>
+  </dialog>
+  <dialog id="idle-warning-dialog" class="idle-warning-dialog" aria-labelledby="idle-warning-title" aria-describedby="idle-warning-copy">
+    <div class="dialog-head"><h2 id="idle-warning-title">You’re about to be logged out</h2></div>
+    <div class="dialog-body"><p class="idle-warning-copy" id="idle-warning-copy">Your session will end due to inactivity in:</p><strong class="idle-warning-countdown" id="idle-warning-countdown" aria-live="polite">15</strong></div>
+    <div class="dialog-footer idle-warning-footer"><button class="primary" type="button" id="keep-session-button">Do not log me out</button></div>
+  </dialog>
+  <div id="access-denied" class="access-denied hidden"><div class="access-denied-card"><h1>Session expired</h1><p>Your session is no longer valid. Please sign in again.</p><button class="primary" id="return-login" type="button">Return to login</button></div></div>
+  <script src="https://cdn.datatables.net/3.1.6/js/dataTables.js"></script>
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbx1hrl_2lj7VcbcUJ5w42u9xmp8KArTs7_p0BO65AJ39tZSYAKvD0raufinfWChZUoi/exec';
+    const token=sessionStorage.getItem('auth_token')||'', fingerprint=sessionStorage.getItem('auth_fingerprint')||'';
+    let currentUser=null, ranks=[], offices=[], riskLogs=[], riskTable=null, pendingRiskDeleteId='', warningTimer=null, warningCountdownTimer=null, settingsDismissTimer=null, isLoggingOut=false;
+    function encodeBase64(value){const bytes=new TextEncoder().encode(String(value??''));let binary='';bytes.forEach(byte=>binary+=String.fromCharCode(byte));return btoa(binary)}
+    async function api(action,fields={}){const payload=Object.fromEntries(Object.entries({action,token,fingerprint,...fields}).map(([key,value])=>[key,encodeBase64(value)]));const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),redirect:'follow'});return response.json()}
+    function clearSession(){['auth_token','auth_fingerprint','user_email','user_name','user_designation','user_id','user_role','user_timeout_session','user_firstname','user_middlename','user_lastname','user_qualifier','user_rank','user_office','user_number'].forEach(key=>sessionStorage.removeItem(key))}
+    function goToLogin(){clearSession();location.assign('index.html')}
+    function cacheUser(user){Object.entries({user_id:user.id||'',user_email:user.email||'',user_name:user.name||'',user_firstname:user.firstName||'',user_middlename:user.middleName||'',user_lastname:user.lastName||'',user_qualifier:user.qualifier||'',user_designation:user.designation||'',user_role:user.roleName||user.role||'',user_rank:user.rank||'',user_office:user.office||'',user_number:user.number||'',user_timeout_session:user.Time_out_session||''}).forEach(([key,value])=>sessionStorage.setItem(key,String(value)))}
+    function applyRoleMenus(roleValue){const role=String(roleValue||'').trim().toLowerCase();document.querySelectorAll('[data-role-menu]').forEach(item=>{const group=item.dataset.roleMenu;const visible=group==='registry'?['user','observer'].includes(role):group==='analytics'?role==='user':group==='administrator'?role==='administrator':false;item.classList.toggle('hidden',!visible)})}
+    function feedback(id,message='',success=false){const node=document.getElementById(id);node.textContent=message;node.classList.toggle('show',Boolean(message));node.classList.toggle('success',success)}
+    function settingsFeedback(message='',success=false){const node=document.getElementById('settings-feedback');node.textContent=message;node.classList.toggle('show',Boolean(message));node.classList.toggle('success',success)}
+    async function loadSystemSettings(){const button=document.getElementById('save-settings-button'),form=document.getElementById('settings-form'),selects=['setting-allow-registration','setting-allow-forgot-password','setting-maintenance-mode'].map(id=>document.getElementById(id)),message=document.getElementById('setting-maintenance-message'),timeout=document.getElementById('setting-timeout-session');const fill=(select,value,placeholder=false)=>{const options=[];if(placeholder)options.push(new Option('Select…','',true,true));options.push(new Option('True','true'),new Option('False','false'));select.replaceChildren(...options);select.value=placeholder?'':String(value).toLowerCase()};selects.forEach(select=>fill(select,'',true));message.value='';timeout.value='';Array.from(form.elements).forEach(element=>element.disabled=true);button.disabled=true;settingsFeedback('Loading system settings…');try{const result=await api('systemSettings',{operation:'get'});if(!result.success)throw new Error(result.message||'Could not load system settings.');const settings=result.settings||{};fill(selects[0],settings.Allow_registration??'false');fill(selects[1],settings.Allow_forgot_password??'true');fill(selects[2],settings.Maintenance_mode??'false');message.value=settings.Maintenance_message||'';timeout.value=Number(settings.Time_out_session)||180;settingsFeedback()}catch(error){selects.forEach(select=>fill(select,'',true));settingsFeedback(error.message||'Could not load system settings.')}finally{Array.from(form.elements).forEach(element=>element.disabled=false);button.disabled=false}}
+    document.getElementById('settings-form').addEventListener('submit',async event=>{event.preventDefault();const button=document.getElementById('save-settings-button'),dialog=document.getElementById('settings-dialog');clearTimeout(settingsDismissTimer);button.disabled=true;button.innerHTML='<span class="material-symbols-rounded button-icon spin" aria-hidden="true">progress_activity</span>Saving…';settingsFeedback('Saving system settings…');const fields={operation:'set',allow_registration:document.getElementById('setting-allow-registration').value,allow_forgot_password:document.getElementById('setting-allow-forgot-password').value,maintenance_mode:document.getElementById('setting-maintenance-mode').value,maintenance_message:document.getElementById('setting-maintenance-message').value,time_out_session:document.getElementById('setting-timeout-session').value};let saved=false;try{const result=await api('systemSettings',fields);if(!result.success)throw new Error(result.message||'Could not save system settings.');saved=true;settingsFeedback(result.message||'System settings saved.',true)}catch(error){settingsFeedback(error.message||'Could not save system settings.')}finally{button.disabled=false;button.textContent='Save settings'}if(saved)settingsDismissTimer=setTimeout(()=>{if(dialog.open)dialog.close()},4000)});
+    function fillSelect(id,items,label,selected=''){const select=document.getElementById(id),officeNameValue=id==='profile-office';select.replaceChildren(new Option(label,''));(items||[]).forEach(item=>select.add(new Option(item.name,officeNameValue?item.name:item.id)));const wanted=String(selected||'').trim().toLowerCase(),match=(items||[]).find(item=>String(item.id??'').trim().toLowerCase()===wanted||String(item.name??'').trim().toLowerCase()===wanted);select.value=match?String(officeNameValue?match.name:match.id):'';select.disabled=!(items||[]).length}
+    function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
+    function setRiskTableMessage(message,loading=false){const cell=document.querySelector('#risk-table tbody td.dt-empty');if(!cell)return;cell.classList.toggle('table-loading-cell',loading);cell.innerHTML=loading?'<div class="table-loading-content"><span>Please wait ...</span><span class="registry-loader" aria-hidden="true"></span></div>':escapeHtml(message)}
+    function showRiskLoading(){document.getElementById('risk-table-wrap').setAttribute('aria-busy','true');const button=document.getElementById('reload-risk-logs');button.disabled=true;button.innerHTML='<span class="material-symbols-rounded button-icon spin" aria-hidden="true">progress_activity</span>Loading…';if(riskTable){riskTable.clear().draw();setRiskTableMessage('Please wait ...',true)}}
+    function fillRiskFilter(id,values,label){const select=document.getElementById(id),selected=select.value;select.replaceChildren(new Option(label,''));values.forEach(value=>select.add(new Option(value,value)));select.value=values.includes(selected)?selected:''}
+    function applyRiskFilters(){if(!riskTable)return;const level=document.getElementById('risk-level-filter').value,type=document.getElementById('risk-type-filter').value,escapeRegex=value=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');riskTable.column(2).search(level?'^'+escapeRegex(level)+'$':'',true,false);riskTable.column(3).search(type?'^'+escapeRegex(type)+'$':'',true,false);riskTable.draw()}
+    function openRiskDetails(id){const record=riskLogs.find(item=>String(item.id)===String(id));if(!record)return;const fields=[['ID','id'],['Date','date'],['Risk Level','risklevel'],['Risk Type','risktype'],['Request Method','requestmethod'],['URL Request','urlrequest'],['Origin Request','originrequest'],['Referrer','referrer'],['Agents','agents'],['Headers','headers'],['Email','email'],['IP','ip']];document.getElementById('risk-view-title').textContent='Risk alert '+(record.id?'#'+record.id:'details');document.getElementById('risk-view-content').innerHTML=fields.map(([label,key])=>'<div class="risk-detail"><span class="risk-detail-label">'+escapeHtml(label)+'</span><span class="risk-detail-value">'+escapeHtml(record[key]||'—')+'</span></div>').join('');document.getElementById('risk-view-dialog').showModal()}
+    function renderRiskLogs(){const fields=['id','date','risklevel','risktype','requestmethod','urlrequest'];const data=riskLogs.map(record=>({...record}));const columns=fields.map(field=>({data:field,render:(value,kind)=>kind==='display'?escapeHtml(value):value}));columns.push({data:null,orderable:false,searchable:false,render:(value,kind,row)=>kind==='display'?'<div class="row-actions"><button class="row-action" type="button" data-risk-view="'+escapeHtml(row.id)+'"><span class="material-symbols-rounded button-icon" aria-hidden="true">visibility</span>View</button><button class="row-action delete" type="button" data-risk-delete="'+escapeHtml(row.id)+'"><span class="material-symbols-rounded button-icon" aria-hidden="true">delete</span>Delete</button></div>':''});if(riskTable){riskTable.clear().rows.add(data).draw()}else{riskTable=new DataTable('#risk-table',{data,columns,pageLength:10,lengthMenu:[10,25,50,100],order:[[1,'desc']],scrollX:true,autoWidth:false,language:{emptyTable:'No risk alerts found.'}});const lengthControl=document.querySelector('#risk-table_wrapper .dt-length'),lengthSlot=document.getElementById('risk-page-length');if(lengthControl&&lengthSlot)lengthSlot.appendChild(lengthControl)}applyRiskFilters()}
+    async function loadRiskLogs(){const button=document.getElementById('reload-risk-logs');showRiskLoading();try{const result=await api('riskList');if(!result.success)throw new Error(result.message||'Could not load risk alert logs.');riskLogs=result.records||[];fillRiskFilter('risk-level-filter',[...new Set(riskLogs.map(record=>String(record.risklevel||'').trim()).filter(Boolean))],'All risk levels');fillRiskFilter('risk-type-filter',[...new Set(riskLogs.map(record=>String(record.risktype||'').trim()).filter(Boolean))],'All risk types');renderRiskLogs();if(!riskLogs.length)setRiskTableMessage('No risk alerts found.');}catch(error){if(riskTable){riskTable.clear().draw();setRiskTableMessage(error.message||'Could not load risk alert logs.')}}finally{document.getElementById('risk-table-wrap').setAttribute('aria-busy','false');button.disabled=false;button.innerHTML='<span class="material-symbols-rounded button-icon" aria-hidden="true">refresh</span>Reload table'}}
+    function setProfile(user){const values={firstname:user.firstName||'',middlename:user.middleName||'',lastname:user.lastName||'',qualifier:user.qualifier||'',designation:user.designation||'',mobile:user.number||''};Object.entries(values).forEach(([key,value])=>{const element=document.getElementById(key==='mobile'?'profile-mobile':'profile-'+key);if(element)element.value=value});fillSelect('profile-rank',ranks,'Select rank',user.rank);fillSelect('profile-office',offices,'Select office',user.office)}
+    function startIdleTimeout(){const seconds=Number(currentUser&&currentUser.Time_out_session||sessionStorage.getItem('user_timeout_session'));const timeoutMs=seconds>0?seconds*1000:180000;clearTimeout(warningTimer);warningTimer=setTimeout(()=>{let remaining=15;const dialog=document.getElementById('idle-warning-dialog');document.getElementById('idle-warning-countdown').textContent=remaining;dialog.showModal();warningCountdownTimer=setInterval(()=>{remaining-=1;document.getElementById('idle-warning-countdown').textContent=remaining;if(remaining<=0){clearInterval(warningCountdownTimer);logoutAndRedirect()}},1000)},Math.max(0,timeoutMs-15000))}
+    async function logoutAndRedirect(){if(isLoggingOut)return;isLoggingOut=true;clearTimeout(warningTimer);clearInterval(warningCountdownTimer);const button=document.getElementById('logout-button');button.disabled=true;button.innerHTML='<span class="material-symbols-rounded button-icon spin" aria-hidden="true">progress_activity</span>Logging out…';try{await api('logout',{email:currentUser&&currentUser.email||''})}catch(error){console.warn('Logout request failed:',error)}goToLogin()}
+    document.getElementById('keep-session-button').addEventListener('click',()=>{clearInterval(warningCountdownTimer);document.getElementById('idle-warning-dialog').close();startIdleTimeout()});
+    document.getElementById('profile-form').addEventListener('submit',async event=>{event.preventDefault();const button=event.submitter||document.querySelector('button[form="profile-form"]');button.disabled=true;button.innerHTML='<span class="material-symbols-rounded button-icon spin">progress_activity</span>Updating profile…';feedback('profile-feedback','Updating profile…');const fields={email:currentUser.email,firstname:document.getElementById('profile-firstname').value,middlename:document.getElementById('profile-middlename').value,lastname:document.getElementById('profile-lastname').value,qualifier:document.getElementById('profile-qualifier').value,rank:document.getElementById('profile-rank').value,office:document.getElementById('profile-office').value,designation:document.getElementById('profile-designation').value,number:document.getElementById('profile-mobile').value};let saved=false;try{const result=await api('updateProfile',fields);if(!result.success)throw new Error(result.message||'Could not update profile.');saved=true;feedback('profile-feedback',result.message||'Profile successfully updated.',true);setTimeout(()=>{if(document.getElementById('profile-dialog').open)document.getElementById('profile-dialog').close()},4000);const session=await api('session',{includeRecords:'false'});if(!session.success||!session.user)throw new Error('Session could not be refreshed.');currentUser=session.user;cacheUser(currentUser);setProfile(currentUser);document.getElementById('sidebar-profile-name').textContent=String(currentUser.name||currentUser.email).toUpperCase();document.getElementById('sidebar-profile-designation').textContent=currentUser.designation||''}catch(error){feedback('profile-feedback',saved?'Profile updated, but session details could not be refreshed.':error.message||'Could not update profile.')}finally{button.disabled=false;button.textContent='Save profile'}});
+    document.getElementById('password-form').addEventListener('submit',async event=>{event.preventDefault();const current=document.getElementById('current-password').value,next=document.getElementById('new-password').value,confirm=document.getElementById('confirm-password').value;if(next!==confirm){feedback('password-feedback','New passwords do not match.');return}const button=event.submitter||document.querySelector('button[form="password-form"]');button.disabled=true;button.innerHTML='<span class="material-symbols-rounded button-icon spin">progress_activity</span>Updating password…';feedback('password-feedback','Updating password…');try{const result=await api('passwordUpdate',{email:currentUser.email,currentpassword:current,newpassword:next});if(!result.success)throw new Error(result.message||'Password update failed.');feedback('password-feedback',result.message||'Password updated successfully.',true);event.currentTarget.reset();setTimeout(()=>{if(document.getElementById('password-dialog').open)document.getElementById('password-dialog').close();logoutAndRedirect()},4000)}catch(error){feedback('password-feedback',error.message||'Could not update password.');button.disabled=false;button.textContent='Update password'}});
+    document.getElementById('new-password').addEventListener('input',event=>{const password=event.currentTarget.value,meter=document.getElementById('password-strength'),label=document.getElementById('password-strength-label'),graphic=meter.querySelector('.strength-meter');if(!password){meter.dataset.strength='empty';graphic.setAttribute('aria-label','Password strength: empty');label.textContent='Strong = 16+ characters with uppercase, lowercase, a number, and a symbol. Use at least 12 characters.';return}const variety=[/[a-z]/.test(password),/[A-Z]/.test(password),/[0-9]/.test(password),/[^A-Za-z0-9]/.test(password)].filter(Boolean).length;const strength=password.length<12||variety<3?'weak':password.length>=16&&variety===4?'strong':'normal';meter.dataset.strength=strength;graphic.setAttribute('aria-label','Password strength: '+strength);label.textContent=strength[0].toUpperCase()+strength.slice(1)+' password · '+password.length+'/12 characters. Strong requires 16+ characters plus uppercase, lowercase, a number, and a symbol.'});
+    document.querySelectorAll('[data-toggle-password]').forEach(button=>button.addEventListener('click',()=>{const input=document.getElementById(button.dataset.togglePassword),visible=input.type==='password';input.type=visible?'text':'password';button.setAttribute('aria-label',(visible?'Hide':'Show')+' password');button.querySelector('.material-symbols-rounded').textContent=visible?'visibility_off':'visibility'}));
+    document.querySelectorAll('[data-dialog]').forEach(button=>button.addEventListener('click',()=>{const dialog=document.getElementById(button.dataset.dialog);if(dialog.id==='settings-dialog')clearTimeout(settingsDismissTimer);dialog.showModal();if(dialog.id==='settings-dialog'){settingsFeedback();loadSystemSettings()}}));document.querySelectorAll('[data-close-dialog]').forEach(button=>button.addEventListener('click',()=>document.getElementById(button.dataset.closeDialog).close()));document.querySelectorAll('#profile-dialog,#password-dialog').forEach(dialog=>dialog.addEventListener('close',()=>feedback(dialog.id==='profile-dialog'?'profile-feedback':'password-feedback')));document.getElementById('settings-dialog').addEventListener('close',()=>{clearTimeout(settingsDismissTimer);settingsFeedback()});
+    document.getElementById('risk-table').addEventListener('click',event=>{const view=event.target.closest('[data-risk-view]'),remove=event.target.closest('[data-risk-delete]');if(view){openRiskDetails(view.dataset.riskView);return}if(remove){const record=riskLogs.find(item=>String(item.id)===String(remove.dataset.riskDelete));if(!record)return;pendingRiskDeleteId=String(record.id);document.getElementById('risk-delete-summary').textContent='ID '+record.id+' · '+(record.risktype||'Risk alert')+' · '+(record.date||'');feedback('risk-delete-feedback');document.getElementById('risk-delete-dialog').showModal()}});
+    document.getElementById('confirm-risk-delete').addEventListener('click',async()=>{if(!pendingRiskDeleteId)return;const button=document.getElementById('confirm-risk-delete'),dialog=document.getElementById('risk-delete-dialog');button.disabled=true;button.innerHTML='<span class="material-symbols-rounded button-icon spin" aria-hidden="true">progress_activity</span>Deleting…';feedback('risk-delete-feedback','Deleting risk alert…');try{const result=await api('riskDelete',{id:pendingRiskDeleteId});if(!result.success)throw new Error(result.message||'Could not delete risk alert.');pendingRiskDeleteId='';feedback('risk-delete-feedback',result.message||'Risk alert deleted.',true);button.disabled=false;button.innerHTML='<span class="material-symbols-rounded button-icon" aria-hidden="true">delete</span>Delete risk log';setTimeout(()=>{if(dialog.open)dialog.close()},500);loadRiskLogs()}catch(error){feedback('risk-delete-feedback',error.message||'Could not delete risk alert.');button.disabled=false;button.innerHTML='<span class="material-symbols-rounded button-icon" aria-hidden="true">delete</span>Delete risk log'}});
+    document.getElementById('risk-delete-dialog').addEventListener('close',()=>{pendingRiskDeleteId='';feedback('risk-delete-feedback')});document.getElementById('logout-button').addEventListener('click',logoutAndRedirect);document.getElementById('return-login').addEventListener('click',goToLogin);document.getElementById('reload-risk-logs').addEventListener('click',loadRiskLogs);document.getElementById('risk-level-filter').addEventListener('change',applyRiskFilters);document.getElementById('risk-type-filter').addEventListener('change',applyRiskFilters);document.getElementById('risk-search').addEventListener('input',event=>{if(riskTable)riskTable.search(event.currentTarget.value).draw()});
+    async function boot(){if(window.MAINTENANCE_CHECK_PROMISE&&!(await window.MAINTENANCE_CHECK_PROMISE))return;if(!token||!fingerprint){goToLogin();return}try{const session=await api('session',{includeRecords:'false'});if(!session.success||!session.user){goToLogin();return}currentUser=session.user;const role=String(currentUser.roleName||currentUser.role||'').trim().toLowerCase();if(role!=='administrator'){location.replace('dashboard.html');return}applyRoleMenus(role);cacheUser(currentUser);document.getElementById('user-chip').textContent=currentUser.email;document.getElementById('sidebar-profile-label').textContent='ADMINISTRATOR PROFILE';document.getElementById('sidebar-profile-name').textContent=String(currentUser.name||currentUser.email).toUpperCase();document.getElementById('sidebar-profile-designation').textContent=currentUser.designation||'';document.getElementById('logout-button').disabled=false;document.querySelectorAll('[data-dialog]').forEach(button=>button.disabled=false);const dropdowns=await api('dropdowns');if(!dropdowns.success)throw new Error(dropdowns.message||'Could not load profile options.');ranks=dropdowns.ranks||[];offices=dropdowns.offices||[];setProfile(currentUser);startIdleTimeout();document.getElementById('loading-view').classList.add('hidden');document.getElementById('app-layout').classList.remove('hidden');renderRiskLogs();await loadRiskLogs()}catch(error){console.error('Risk page could not load:',error);document.querySelector('#access-denied h1').textContent='Unable to verify session';document.querySelector('#access-denied p').textContent=error.message||'The session could not be checked. Please sign in again.';document.getElementById('loading-view').classList.add('hidden');document.getElementById('access-denied').classList.remove('hidden')}}
+    document.getElementById('logout-button').disabled=true;document.querySelectorAll('[data-dialog]').forEach(button=>button.disabled=true);boot();
+  </script>
+</body>
+</html>

@@ -44,6 +44,10 @@
     .page-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:22px; }
     .report-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
     .report-period {margin-top: 18px; min-height:41px; min-width:165px; padding:0 34px 0 12px; border:1px solid #cbd9e8; color:#385675; background:#fff; font:inherit; font-size:12px; font-weight:700; }
+    .report-setting-feedback { margin-top:18px; color:#526b88; font-size:11px; opacity:0; transition:opacity .6s ease; }
+    .report-setting-feedback.visible { opacity:1; }
+    .report-setting-feedback.success { color:#14745d; }
+    .report-setting-feedback.error { color:#a43333; }
     .date-range { display:flex; align-items:center; gap:8px; }
     .date-range .field { width:150px; }
     .date-range .field label { display:block; margin:0 0 4px; color:#526b88; font-size:10px; font-weight:700; }
@@ -55,30 +59,28 @@
     .primary:hover { background:var(--blue-dark); }
     .secondary { min-height:38px; padding:0 13px; border:1px solid #cbd9e8; color:#385675; background:white; font-size:12px; font-weight:700; }
     .danger { min-height:38px; padding:0 13px; border:1px solid #e4bcbc; color:#a43333; background:#fffafa; font-size:12px; font-weight:700; }
-    .analytics-overview { display:grid; grid-template-columns:minmax(0,3fr) minmax(280px,1fr); gap:14px; align-items:stretch; margin-bottom:21px; }
-    .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; min-width:0; }
-    .stat-card { min-height:104px; padding:14px 12px; background:white; border:1px solid var(--line); }
+    .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:0; }
+    .category-stats { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .status-summary-panel { margin-bottom:21px; }
+    .status-summary-content { padding:14px 16px 16px; }
+    .status-summary-content[hidden] { display:none; }
+    .status-summary-heading { margin:0; color:var(--navy); font-size:14px; font-weight:800; }
+    .status-summary-toggle { min-width:112px; justify-content:center; gap:7px; }
+    .stat-card { width:100%; min-height:104px; padding:15px 16px; color:inherit; background:white; border:1px solid var(--line); font:inherit; text-align:left; }
+    .stat-card { display:block; }
     .stat-label { display:block; color:var(--navy); font-size:12px; font-weight:800; line-height:1.35; }
     .stat-subtitle { display:block; min-height:14px; margin-top:3px; color:var(--muted); font-size:10px; font-weight:600; line-height:1.35; }
-    .stat-value { display:block; margin-top:9px; color:var(--blue); font-size:30px; font-weight:600; }
-    .priority-summary { display:flex; flex-direction:column; min-width:0; }
-    .priority-summary-head { padding:17px 18px; border-bottom:1px solid var(--line); }
-    .priority-summary-head h2 { margin:0; font-size:15px; }
-    .priority-summary-items { display:grid; grid-template-rows:repeat(3,minmax(0,1fr)); flex:1; padding:0px 18px 12px 18px; }
-    .priority-metric { display:grid; align-content:center; gap:7px; padding:10px 0; border-bottom:1px solid var(--line); }
-    .priority-metric:last-child { border-bottom:0; }
-    .priority-metric-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
-    .priority-count { color:#53606b; font-size:25px; font-weight:400; letter-spacing:-.6px; }
-    .priority-name { margin-left:5px; color:#61707e; font-size:11px; }
-    .priority-share { color:#71808d; font-size:11px; white-space:nowrap; }
-    .priority-progress { height:7px; overflow:hidden; border-radius:5px; background:#e8edf1; }
-    .priority-progress-fill { display:block; width:0; height:100%; border-radius:inherit; background:#1ab18a; transition:width .25s ease; }
+    .stat-value { display:block; margin-top:9px; color:var(--blue); font-size:21px; font-weight:800; }
+    .summary-count-spinner { display:inline-block; width:19px; height:19px; border:2px solid #dbe5f1; border-top-color:var(--blue); border-radius:50%; animation:spin .8s linear infinite; vertical-align:middle; }
     .panel { background:white; border:1px solid var(--line); }
     .panel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:17px 19px; border-bottom:1px solid var(--line); }
     .panel-head h2 { margin:0; font-size:15px; }
     .chart-panel { margin-top:16px; }
     .chart-panel .panel-head { min-height:58px; }
     .chart-scroll { overflow-x:auto; padding:12px 14px 16px; }
+    .chart-scroll[hidden] { display:none; }
+    .chart-toggle { min-width:112px; display:inline-flex; align-items:center; justify-content:center; gap:7px; }
+    .chart-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; }
     .column-chart { display:block; width:100%; min-width:860px; height:auto; }
     .column-chart.origin-chart { min-width:1100px; }
     .chart-gridline { stroke:#d8dee7; stroke-width:1; }
@@ -120,6 +122,10 @@
     .dialog-close { width:32px; height:32px; border:1px solid var(--line); color:#526b88; background:white; font-size:18px; }
     .dialog-body { padding:20px; overflow:auto; }
     .dialog-footer { display:flex; justify-content:flex-start; padding:14px 22px; border-top:1px solid var(--line); background:#f8fbff; }
+    .idle-warning-dialog { width:min(440px,calc(100% - 28px)); }
+    .idle-warning-copy { margin:0; color:#526b88; font-size:13px; line-height:1.65; text-align:center; }
+    .idle-warning-countdown { display:block; margin:10px 0 0; color:var(--blue); font-size:36px; font-weight:800; text-align:center; }
+    .idle-warning-footer { justify-content:center; }
     .session-loading { min-height:calc(100vh - 68px); display:grid; place-items:center; padding:24px; background:#f2f7fc; }
     .session-loading-card { width:min(390px,100%); padding:32px 28px 28px; border:1px solid var(--line); background:#fff; box-shadow:0 16px 42px rgba(29,76,122,.10); text-align:center; }
     .session-spinner { display:block; width:38px; height:38px; margin:0 auto; border:3px solid #dceafb; border-top-color:var(--blue); border-radius:50%; animation:session-spin .8s linear infinite; }
@@ -130,11 +136,11 @@
     @keyframes session-spin { to { transform:rotate(360deg); } }
     @keyframes session-progress { 0% { transform:translateX(-110%); } 100% { transform:translateX(290%); } }
     .access-denied { max-width:520px; margin:10vh auto; padding:32px; border:1px solid var(--line); background:white; text-align:center; }
-    @media(max-width:1200px) { .analytics-overview{grid-template-columns:1fr}.priority-summary-items{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr;gap:18px}.priority-metric{border-bottom:0;border-right:1px solid var(--line);padding:8px 12px 8px 0}.priority-metric:last-child{border-right:0} }
     @media(max-width:980px) { .app-layout{grid-template-columns:190px minmax(0,1fr)} .stats{grid-template-columns:repeat(2,minmax(0,1fr))} }
     @media(max-width:700px) { .topbar{height:60px;padding:0 14px}.session-loading{min-height:calc(100vh - 60px)}.session-loading-card{padding:28px 22px}.brand-sub{display:none}.user-chip{display:none}.app-layout{display:block}.sidebar{display:flex;align-items:stretch;gap:4px;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);overflow:auto}.sidebar>.side-label{display:none}.sidebar-profile{flex:0 0 190px;align-self:center;margin:0 8px 0 0;padding:0 12px 0 0;border-right:1px solid var(--line);border-bottom:0}.sidebar-profile .side-label{display:block;margin-bottom:6px}.sidebar-profile-name{font-size:11px}.sidebar-profile-designation,.sidebar-profile-role{font-size:10px}.nav-link{width:auto;min-width:max-content;margin:0;padding:0 10px}.main{padding:22px 13px 36px}.page-head{align-items:flex-start;flex-direction:column}.report-controls{width:100%;justify-content:flex-start}.report-period{width:100%}.date-range{width:100%}.date-range .field{width:50%;min-width:0}.panel-head{align-items:flex-start;flex-direction:column}.chart-scroll{padding:10px}.column-chart{min-width:860px}.column-chart.origin-chart{min-width:1100px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.stats{gap:8px}.stat-card{padding:13px;min-height:77px}.stat-value{font-size:18px}.priority-summary-items{gap:8px;padding:8px 12px}.priority-metric{padding-right:8px}.priority-count{font-size:21px} }
-    @media(prefers-reduced-motion:reduce) { .session-spinner,.session-progress::after { animation:none; } .session-progress::after { width:65%; } }
+    @media(prefers-reduced-motion:reduce) { .session-spinner,.session-progress::after,.summary-count-spinner { animation:none; } .session-progress::after { width:65%; } .report-setting-feedback { transition:none; } }
   </style>
+  <script src="maintenance-guard.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -157,42 +163,52 @@
         <span class="sidebar-profile-designation" id="sidebar-profile-designation"></span>
         <!-- <span class="sidebar-profile-role" id="sidebar-profile-role"></span> -->
       </div>
-      <p class="side-label">Workspace</p>
-      <a class="nav-link" href="dashboard.html"><span class="material-symbols-rounded nav-icon" aria-hidden="true">inventory_2</span>Document Registry</a>
-      <a class="nav-link active" href="analytics.html" data-panel="registry-panel" aria-current="page"><span class="material-symbols-rounded nav-icon" aria-hidden="true">analytics</span>Analytics Report</a>
+      <p class="side-label" data-role-menu="registry">Workspace</p>
+      <a class="nav-link" href="dashboard.html" data-role-menu="registry"><span class="material-symbols-rounded nav-icon" aria-hidden="true">inventory_2</span>Document Registry</a>
+      <a class="nav-link active" href="analytics.html" data-role-menu="analytics" data-panel="registry-panel" aria-current="page"><span class="material-symbols-rounded nav-icon" aria-hidden="true">analytics</span>Analytics Report</a>
+      <p class="side-label" data-role-menu="administrator">Administration</p>
+      <a class="nav-link" href="account.html" data-role-menu="administrator"><span class="material-symbols-rounded nav-icon" aria-hidden="true">manage_accounts</span>Account Management</a>
+      <button class="nav-link" type="button" data-role-menu="administrator" data-placeholder-menu><span class="material-symbols-rounded nav-icon" aria-hidden="true">settings</span>System Settings</button>
+      <a class="nav-link" href="risk.html" data-role-menu="administrator"><span class="material-symbols-rounded nav-icon" aria-hidden="true">warning</span>Risk Alerts</a>
       <button class="nav-link" data-dialog="profile-dialog"><span class="material-symbols-rounded nav-icon" aria-hidden="true">person</span>Update profile</button>
       <button class="nav-link" data-dialog="password-dialog"><span class="material-symbols-rounded nav-icon" aria-hidden="true">lock</span>Update password</button>
     </aside>
     <main class="main">
       <div id="registry-panel" class="view-panel">
-        <div class="page-head"><div><p class="eyebrow">DOCUMENT ANALYTICS</p><h1>Analytics Report Summary</h1><p class="page-description">Review document workflow status and priority by received date.</p></div><div class="report-controls"><select id="report-period" class="report-period" aria-label="Reporting period"><option value="today">Today</option><option value="week">This week</option><option value="month">This month</option><option value="year">This year</option><option value="custom">Custom date</option></select><div id="custom-date-range" class="date-range hidden"><div class="field"><label for="custom-date-from">From</label><input id="custom-date-from" type="date"></div><div class="field"><label for="custom-date-to">To</label><input id="custom-date-to" type="date"></div></div></div></div>
-        <div class="analytics-overview">
-        <div class="stats" aria-label="Registry counts by status">
-          <div class="stat-card"><span class="stat-label">Received</span><span class="stat-subtitle">For Initial Action</span><strong class="stat-value" id="stat-received">0</strong></div>
-          <div class="stat-card"><span class="stat-label">Forwarded</span><span class="stat-subtitle">to Concerned Office</span><strong class="stat-value" id="stat-forwarded">0</strong></div>
-          <div class="stat-card"><span class="stat-label">Returned</span><span class="stat-subtitle">to Originating Office for Correction</span><strong class="stat-value" id="stat-returned-origin">0</strong></div>
-          <div class="stat-card"><span class="stat-label">Received</span><span class="stat-subtitle">by Concerned Office</span><strong class="stat-value" id="stat-received-concerned">0</strong></div>
-          <div class="stat-card"><span class="stat-label">Resubmitted</span><span class="stat-subtitle">Corrected</span><strong class="stat-value" id="stat-resubmitted">0</strong></div>
-          <div class="stat-card"><span class="stat-label">For Further Action</span><span class="stat-subtitle">/Follow-up</span><strong class="stat-value" id="stat-follow-up">0</strong></div>
-          <div class="stat-card"><span class="stat-label">Completed</span><span class="stat-subtitle">/ Closed</span><strong class="stat-value" id="stat-completed">0</strong></div>
-          <div class="stat-card"><span class="stat-label">Pending</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-pending">0</strong></div>
-        </div>
-        <aside class="panel priority-summary" aria-labelledby="priority-summary-title">
-          <div class="priority-summary-head"><h2 id="priority-summary-title">Priority categories</h2></div>
-          <div class="priority-summary-items">
-            <div class="priority-metric"><div class="priority-metric-head"><div><strong class="priority-count" id="priority-rush-count">0</strong><span class="priority-name">RUSH</span></div><span class="priority-share" id="priority-rush-share">0%</span></div><div class="priority-progress"><span class="priority-progress-fill" id="priority-rush-bar"></span></div></div>
-            <div class="priority-metric"><div class="priority-metric-head"><div><strong class="priority-count" id="priority-priority-count">0</strong><span class="priority-name">PRIORITY</span></div><span class="priority-share" id="priority-priority-share">0%</span></div><div class="priority-progress"><span class="priority-progress-fill" id="priority-priority-bar"></span></div></div>
-            <div class="priority-metric"><div class="priority-metric-head"><div><strong class="priority-count" id="priority-routinary-count">0</strong><span class="priority-name">ROUTINARY</span></div><span class="priority-share" id="priority-routinary-share">0%</span></div><div class="priority-progress"><span class="priority-progress-fill" id="priority-routinary-bar"></span></div></div>
+        <div class="page-head"><div><p class="eyebrow">DOCUMENT ANALYTICS</p><h1>Analytics Report Summary</h1><p class="page-description">Review document workflow status and priority by received date.</p></div><div class="report-controls"><span id="report-setting-feedback" class="report-setting-feedback" role="status" aria-live="polite"></span><select id="report-period" class="report-period" aria-label="Reporting period"><option value="today">Today</option><option value="week">This week</option><option value="month" selected>This month</option><option value="year">This year</option><option value="custom">Custom date</option></select><div id="custom-date-range" class="date-range hidden"><div class="field"><label for="custom-date-from">From</label><input id="custom-date-from" type="date"></div><div class="field"><label for="custom-date-to">To</label><input id="custom-date-to" type="date"></div></div></div></div>
+        <section class="panel status-summary-panel" aria-labelledby="category-summary-heading">
+          <div class="panel-head"><h2 class="status-summary-heading" id="category-summary-heading">Registry per category summary</h2><button class="secondary status-summary-toggle" id="category-summary-toggle" type="button" aria-expanded="true" aria-controls="category-summary-content"><span class="material-symbols-rounded button-icon" aria-hidden="true">expand_less</span><span class="category-summary-toggle-label">Collapse</span></button></div>
+          <div class="status-summary-content" id="category-summary-content">
+            <div class="stats category-stats" aria-label="Distinct registry control numbers by category">
+              <div class="stat-card"><span class="stat-label">RUSH</span><span class="stat-subtitle">Distinct control numbers</span><strong class="stat-value" id="category-rush-count">0</strong></div>
+              <div class="stat-card"><span class="stat-label">PRIORITY</span><span class="stat-subtitle">Distinct control numbers</span><strong class="stat-value" id="category-priority-count">0</strong></div>
+              <div class="stat-card"><span class="stat-label">ROUTINARY</span><span class="stat-subtitle">Distinct control numbers</span><strong class="stat-value" id="category-routinary-count">0</strong></div>
+              <div class="stat-card"><span class="stat-label">TOTAL</span><span class="stat-subtitle">Distinct control numbers</span><strong class="stat-value" id="category-total-count">0</strong></div>
+            </div>
           </div>
-        </aside>
-        </div>
+        </section>
+        <section class="panel status-summary-panel" aria-labelledby="status-summary-heading">
+          <div class="panel-head"><h2 class="status-summary-heading" id="status-summary-heading">Registry status summary</h2><button class="secondary status-summary-toggle" id="status-summary-toggle" type="button" aria-expanded="true" aria-controls="status-summary-content"><span class="material-symbols-rounded button-icon" aria-hidden="true">expand_less</span><span class="status-summary-toggle-label">Collapse</span></button></div>
+          <div class="status-summary-content" id="status-summary-content">
+            <div class="stats" aria-label="Registry counts by status">
+              <button class="stat-card" type="button" data-status-filter="Received" aria-pressed="false" aria-label="Filter analytics by status: Received"><span class="stat-label">Received</span><span class="stat-subtitle">For Initial Action</span><strong class="stat-value" id="stat-received">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Forwarded to Concerned Office" aria-pressed="false" aria-label="Filter analytics by status: Forwarded to Concerned Office"><span class="stat-label">Forwarded to Concerned Office</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-forwarded">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Returned to Originating Office for Correction" aria-pressed="false" aria-label="Filter analytics by status: Returned to Originating Office for Correction"><span class="stat-label">Returned to Originating Office</span><span class="stat-subtitle">for Correction</span><strong class="stat-value" id="stat-returned-origin">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Received by Concerned Office" aria-pressed="false" aria-label="Filter analytics by status: Received by Concerned Office"><span class="stat-label">Received by Concerned Office</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-received-concerned">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Returned Corrected / Resubmitted" aria-pressed="false" aria-label="Filter analytics by status: Returned Corrected / Resubmitted"><span class="stat-label">Returned Corrected</span><span class="stat-subtitle">/ Resubmitted</span><strong class="stat-value" id="stat-resubmitted">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="For Further Action / Follow-up" aria-pressed="false" aria-label="Filter analytics by status: For Further Action / Follow-up"><span class="stat-label">For Further Action</span><span class="stat-subtitle">/ Follow-up</span><strong class="stat-value" id="stat-follow-up">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Completed / Closed" aria-pressed="false" aria-label="Filter analytics by status: Completed / Closed"><span class="stat-label">Completed</span><span class="stat-subtitle">/ Closed</span><strong class="stat-value" id="stat-completed">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Pending" aria-pressed="false" aria-label="Filter analytics by status: Pending"><span class="stat-label">Pending</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-pending">0</strong></button>
+            </div>
+          </div>
+        </section>
         <p id="analytics-feedback" class="feedback" role="status"></p>
         <section class="panel chart-panel" aria-labelledby="status-chart-title">
-          <div class="panel-head"><h2 id="status-chart-title">Documents by workflow status</h2></div>
+          <div class="panel-head"><h2 id="status-chart-title">Documents by workflow status</h2><div class="chart-actions"><button class="secondary" id="status-chart-reset" type="button"><span class="material-symbols-rounded button-icon" aria-hidden="true">filter_alt_off</span>Reset filter</button><button class="secondary chart-toggle" id="status-chart-toggle" type="button" aria-expanded="true" aria-controls="status-chart"><span class="material-symbols-rounded button-icon" aria-hidden="true">expand_less</span><span class="chart-toggle-label">Collapse</span></button></div></div>
           <div id="status-chart" class="chart-scroll"></div>
         </section>
         <section class="panel chart-panel" aria-labelledby="origin-chart-title">
-          <div class="panel-head"><h2 id="origin-chart-title">Documents by Origin Office</h2></div>
+          <div class="panel-head"><h2 id="origin-chart-title">Documents by Origin Office</h2><button class="secondary chart-toggle" id="origin-chart-toggle" type="button" aria-expanded="true" aria-controls="origin-chart"><span class="material-symbols-rounded button-icon" aria-hidden="true">expand_less</span><span class="chart-toggle-label">Collapse</span></button></div>
           <div id="origin-chart" class="chart-scroll"></div>
         </section>
       </div>
@@ -239,18 +255,29 @@
     <div class="dialog-footer"><button class="primary" type="submit" form="password-form">Update password</button></div>
   </dialog>
 
+  <dialog id="idle-warning-dialog" class="idle-warning-dialog" aria-labelledby="idle-warning-title" aria-describedby="idle-warning-copy">
+    <div class="dialog-head"><h2 id="idle-warning-title">You’re about to be logged out</h2></div>
+    <div class="dialog-body"><p class="idle-warning-copy" id="idle-warning-copy">Your session will end due to inactivity in:</p><strong class="idle-warning-countdown" id="idle-warning-countdown" aria-live="polite">15</strong></div>
+    <div class="dialog-footer idle-warning-footer"><button class="primary" type="button" id="keep-session-button">Do not log me out</button></div>
+  </dialog>
   <div id="access-denied" class="access-denied hidden"><h1>Session expired</h1><p>Your session is no longer valid. Please sign in again.</p><button class="primary" id="return-login" type="button">Return to login</button></div>
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbx1hrl_2lj7VcbcUJ5w42u9xmp8KArTs7_p0BO65AJ39tZSYAKvD0raufinfWChZUoi/exec';
     const token = sessionStorage.getItem('auth_token') || '';
     const fingerprint = sessionStorage.getItem('auth_fingerprint') || '';
-    const IDLE_TIMEOUT_MS = 3 * 60 * 1000;
+    let IDLE_TIMEOUT_MS = 3 * 60 * 1000;
     let currentUser = null;
     let rankOptions = [];
     let officeOptions = [];
     let profileOptionsLoaded = false;
     let registryRecords = [];
+    let reportSettingVersion = 0;
+    let savedReportPeriod = 'today';
+    let reportSettingMessageTimer = null;
+    let summaryCardsLoading = false;
+    let analyticsStatusFilter = '';
     let idleTimer = null;
+    let warningCountdownTimer = null;
     let isLoggingOut = false;
 
     function encodeBase64(value) {
@@ -269,12 +296,88 @@
       });
       return response.json();
     }
+    function syncReportPeriodVisibility() {
+      const custom = document.getElementById('report-period').value === 'custom';
+      document.getElementById('custom-date-range').classList.toggle('hidden', !custom);
+    }
+    function reportSettingMessage(message = '', state = '') {
+      const box = document.getElementById('report-setting-feedback');
+      clearTimeout(reportSettingMessageTimer);
+      box.textContent = message;
+      box.classList.toggle('success', state === 'success');
+      box.classList.toggle('error', state === 'error');
+      box.classList.toggle('visible', Boolean(message));
+      if (state === 'success' && message) reportSettingMessageTimer = window.setTimeout(() => box.classList.remove('visible'), 2400);
+    }
+    function applySavedReportSetting(value) {
+      const setting = String(value || '').trim().toLowerCase();
+      const customRange = setting.match(/^(\d{4}-\d{2}-\d{2})\s+to\s+(\d{4}-\d{2}-\d{2})$/);
+      const select = document.getElementById('report-period');
+      if (customRange) {
+        select.value = 'custom';
+        document.getElementById('custom-date-from').value = customRange[1];
+        document.getElementById('custom-date-to').value = customRange[2];
+      } else {
+        const validPeriods = ['today', 'week', 'month', 'year', 'custom'];
+        select.value = validPeriods.includes(setting) ? setting : 'today';
+      }
+      syncReportPeriodVisibility();
+    }
+    async function loadReportPeriodSetting() {
+      const versionAtStart = reportSettingVersion;
+      try {
+        const result = await api('reportSetting', { operation: 'get' });
+        if (!result.success || versionAtStart !== reportSettingVersion) return;
+        savedReportPeriod = String(result.period || 'today').trim().toLowerCase();
+        applySavedReportSetting(savedReportPeriod);
+      } catch (error) {
+        console.error('Could not load the saved reporting period:', error);
+      }
+    }
+    async function saveReportPeriodSetting() {
+      const select = document.getElementById('report-period');
+      let requestedPeriod = select.value;
+      if (requestedPeriod === 'custom') {
+        const from = document.getElementById('custom-date-from').value;
+        const to = document.getElementById('custom-date-to').value;
+        if (!from || !to) {
+          reportSettingMessage('Choose both custom dates to save this reporting period.');
+          return;
+        }
+        if (from > to) {
+          reportSettingMessage('The start date must be on or before the end date.', 'error');
+          return;
+        }
+        requestedPeriod = `${from} to ${to}`;
+      }
+      reportSettingVersion += 1;
+      select.disabled = true;
+      document.getElementById('custom-date-from').disabled = true;
+      document.getElementById('custom-date-to').disabled = true;
+      reportSettingMessage('Saving reporting period…');
+      try {
+        const result = await api('reportSetting', { operation: 'set', period: requestedPeriod });
+        if (!result.success) throw new Error(result.message || 'Could not save the reporting period.');
+        savedReportPeriod = requestedPeriod;
+        await refreshRegistry();
+        reportSettingMessage(result.message || 'Reporting period saved.', 'success');
+      } catch (error) {
+        applySavedReportSetting(savedReportPeriod);
+        reportSettingMessage(error.message || 'Could not save the reporting period.', 'error');
+      } finally {
+        select.disabled = false;
+        document.getElementById('custom-date-from').disabled = false;
+        document.getElementById('custom-date-to').disabled = false;
+      }
+    }
     function clearSession() {
       sessionStorage.removeItem('auth_token'); sessionStorage.removeItem('auth_fingerprint');
       sessionStorage.removeItem('user_email'); sessionStorage.removeItem('user_name');
       sessionStorage.removeItem('user_designation'); sessionStorage.removeItem('user_id');
       ['user_firstname','user_middlename','user_lastname','user_qualifier','user_rank','user_office','user_number']
         .forEach((key)=>sessionStorage.removeItem(key));
+      sessionStorage.removeItem('user_role');
+      sessionStorage.removeItem('user_timeout_session');
     }
     function cacheUserSession(user) {
       const values={
@@ -289,6 +392,8 @@
         user_rank:user.rank||'',
         user_office:user.office||'',
         user_number:user.number||user.mobileNumber||user.mobile||'',
+        user_role:user.roleName||user.role||'',
+        user_timeout_session:user.Time_out_session||user.timeoutSession||'',
       };
       Object.entries(values).forEach(([key,value])=>sessionStorage.setItem(key,String(value)));
     }
@@ -297,20 +402,51 @@
       if (isLoggingOut) return;
       isLoggingOut = true;
       clearTimeout(idleTimer);
+      clearInterval(warningCountdownTimer);
+      warningCountdownTimer=null;
+      const warningDialog=document.getElementById('idle-warning-dialog');
+      if(warningDialog.open)warningDialog.close();
+      const logoutButton=document.getElementById('logout-button');
+      if(logoutButton){
+        logoutButton.disabled=true;
+        logoutButton.setAttribute('aria-busy','true');
+        logoutButton.innerHTML='<span class="material-symbols-rounded button-icon spin" aria-hidden="true">progress_activity</span> Logging out…';
+      }
       try { await api('logout'); } catch (error) { console.error('Could not invalidate the server session:', error); }
       goToLogin();
     }
     function resetIdleTimer() {
       if (!currentUser || isLoggingOut) return;
       clearTimeout(idleTimer);
-      idleTimer = setTimeout(logoutAndRedirect, IDLE_TIMEOUT_MS);
+      clearInterval(warningCountdownTimer);
+      warningCountdownTimer=null;
+      const warningDialog=document.getElementById('idle-warning-dialog');
+      if(warningDialog.open)warningDialog.close();
+      idleTimer = setTimeout(showIdleWarning, IDLE_TIMEOUT_MS);
+    }
+    function showIdleWarning() {
+      if(!currentUser||isLoggingOut)return;
+      const dialog=document.getElementById('idle-warning-dialog');
+      let secondsRemaining=15;
+      document.getElementById('idle-warning-countdown').textContent=String(secondsRemaining);
+      dialog.showModal();
+      warningCountdownTimer=window.setInterval(()=>{
+        secondsRemaining-=1;
+        document.getElementById('idle-warning-countdown').textContent=String(Math.max(0,secondsRemaining));
+        if(secondsRemaining<=0){
+          clearInterval(warningCountdownTimer);
+          warningCountdownTimer=null;
+          logoutAndRedirect();
+        }
+      },1000);
     }
     function startIdleTimeout() {
-      ['pointerdown','pointermove','keydown','wheel','touchstart'].forEach((eventName)=>{
-        document.addEventListener(eventName,resetIdleTimer,{passive:true});
-      });
-      resetIdleTimer();
+      if (!currentUser || isLoggingOut) return;
+      clearTimeout(idleTimer);
+      idleTimer=setTimeout(showIdleWarning,IDLE_TIMEOUT_MS);
     }
+    document.getElementById('keep-session-button').addEventListener('click',resetIdleTimer);
+    document.getElementById('idle-warning-dialog').addEventListener('cancel',(event)=>event.preventDefault());
     function showFeedback(id, text, success = false) {
       const box = document.getElementById(id); box.textContent = text;
       box.classList.toggle('success', success); box.classList.add('show');
@@ -326,17 +462,21 @@
       const parsed=new Date(text);
       return Number.isNaN(parsed.getTime())?'':`${parsed.getFullYear()}-${String(parsed.getMonth()+1).padStart(2,'0')}-${String(parsed.getDate()).padStart(2,'0')}`;
     }
-    function localDateKey(date) {
-      return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
-    }
     function renderRegistry(records) {
       registryRecords=records.map((record)=>({
         date:dateKey(record.datereceived),
         category:String(record.category||'').trim(),
+        controlNo:String(record.controlno||'').trim(),
         origin:String(record.fromoriginatingoffice||record.originatingoffice||record.originoffice||'').trim(),
         status:String(record.currentstatus||'').trim(),
       }));
       updateAnalytics();
+    }
+    function getOfficeLabel(value) {
+      const raw=String(value||'').trim();
+      const normalized=raw.toLocaleLowerCase();
+      const office=officeOptions.find((item)=>String(item.id||'').trim()===raw||String(item.name||'').trim().toLocaleLowerCase()===normalized);
+      return String(office?.name||'').trim();
     }
     function wrapChartLabel(label,maxChars) {
       const lines=[];
@@ -425,38 +565,19 @@
     }
     function updateAnalytics() {
       const period=document.getElementById('report-period').value;
-      const today=new Date();
-      let from='';
-      let to='';
-      let missingCustomDates=false;
-      if(period==='today')from=to=localDateKey(today);
-      else if(period==='week'){
-        const start=new Date(today.getFullYear(),today.getMonth(),today.getDate());
-        start.setDate(start.getDate()-((start.getDay()+6)%7));
-        const end=new Date(start);end.setDate(start.getDate()+6);
-        from=localDateKey(start);to=localDateKey(end);
-      } else if(period==='month'){
-        from=localDateKey(new Date(today.getFullYear(),today.getMonth(),1));
-        to=localDateKey(new Date(today.getFullYear(),today.getMonth()+1,0));
-      } else if(period==='year'){
-        from=`${today.getFullYear()}-01-01`;to=`${today.getFullYear()}-12-31`;
-      } else {
-        const customFrom=document.getElementById('custom-date-from').value;
-        const customTo=document.getElementById('custom-date-to').value;
-        missingCustomDates=!customFrom&&!customTo;
-        from=customFrom||customTo;to=customTo||customFrom;
-      }
-
-      let filtered=[];
+      const from=document.getElementById('custom-date-from').value;
+      const to=document.getElementById('custom-date-to').value;
+      let filtered=registryRecords;
       const feedback=document.getElementById('analytics-feedback');
-      if(missingCustomDates){
-        showFeedback('analytics-feedback','Choose a start date, an end date, or both to view the custom period.');
-      } else if(from&&to&&from>to){
+      if(period==='custom'&&(!from||!to)){
+        filtered=[];
+        showFeedback('analytics-feedback','Choose both custom dates to view this period.');
+      } else if(period==='custom'&&from>to){
+        filtered=[];
         showFeedback('analytics-feedback','The start date must be on or before the end date.');
       } else {
         feedback.classList.remove('show','success');
         feedback.textContent='';
-        filtered=registryRecords.filter((record)=>record.date&&record.date>=from&&record.date<=to);
       }
 
       const statusCards=[
@@ -474,42 +595,56 @@
         const key=record.status.toLowerCase();
         statusCounts.set(key,(statusCounts.get(key)||0)+1);
       });
-      const statusValues=statusCards.map(([id,label])=>({id,label,value:statusCounts.get(label.toLowerCase())||0}));
-      statusValues.forEach((item)=>{document.getElementById(item.id).textContent=String(item.value);});
-      renderColumnChart('status-chart',statusValues);
+      statusCards.forEach(([id,label])=>{
+        if(!summaryCardsLoading)document.getElementById(id).textContent=String(statusCounts.get(label.toLowerCase())||0);
+      });
 
-      const priorityLabels=['RUSH','PRIORITY','ROUTINARY'];
-      const priorityCounts=new Map();
+      const distinctByCategory={RUSH:new Set(),PRIORITY:new Set(),ROUTINARY:new Set()};
+      const allControlNumbers=new Set();
       filtered.forEach((record)=>{
-        const key=record.category.toUpperCase();
-        priorityCounts.set(key,(priorityCounts.get(key)||0)+1);
+        const controlNo=record.controlNo.toUpperCase();
+        if(!controlNo)return;
+        allControlNumbers.add(controlNo);
+        const category=record.category.toUpperCase();
+        if(Object.prototype.hasOwnProperty.call(distinctByCategory,category))distinctByCategory[category].add(controlNo);
       });
-      const priorityItems=priorityLabels.map((label)=>({label,value:priorityCounts.get(label)||0}));
-      const priorityTotal=priorityItems.reduce((total,item)=>total+item.value,0);
-      priorityItems.forEach((item)=>{
-        const key=item.label.toLowerCase();
-        const share=priorityTotal?Math.round(item.value/priorityTotal*100):0;
-        document.getElementById(`priority-${key}-count`).textContent=item.value.toLocaleString();
-        document.getElementById(`priority-${key}-share`).textContent=`${share}%`;
-        const progress=document.getElementById(`priority-${key}-bar`);
-        progress.style.width=`${share}%`;
-        progress.setAttribute('aria-label',`${item.label}: ${share}% of these categories`);
+      if(!summaryCardsLoading){
+        document.getElementById('category-rush-count').textContent=distinctByCategory.RUSH.size.toLocaleString();
+        document.getElementById('category-priority-count').textContent=distinctByCategory.PRIORITY.size.toLocaleString();
+        document.getElementById('category-routinary-count').textContent=distinctByCategory.ROUTINARY.size.toLocaleString();
+        document.getElementById('category-total-count').textContent=allControlNumbers.size.toLocaleString();
+      }
+      document.querySelectorAll('.stat-card[data-status-filter]').forEach((card)=>{
+        card.setAttribute('aria-pressed',String(card.dataset.statusFilter===analyticsStatusFilter));
       });
-      const originLabels=['RPRMD','RID','ROD','RLRDD','RCADD','RCD','RIDMD','RETD','RPSMD','RICTMD','RHSU','RMFB','RPIO','PPO','CPO','MPS','Other'];
-      const originCounts=new Map();
+      const workflowRecords=filtered.filter((record)=>!analyticsStatusFilter||record.status.toLowerCase()===analyticsStatusFilter.toLowerCase());
+      const chartStatusCounts=new Map();
+      workflowRecords.forEach((record)=>{
+        const key=record.status.toLowerCase();
+        chartStatusCounts.set(key,(chartStatusCounts.get(key)||0)+1);
+      });
+      const statusValues=statusCards.map(([,label])=>({label,value:chartStatusCounts.get(label.toLowerCase())||0}));
+      renderColumnChart('status-chart',statusValues);
+      const originLabels=[...new Set(officeOptions.map((office)=>String(office.name||'').trim()).filter(Boolean))];
+      if(!originLabels.some((label)=>label.toLocaleLowerCase()==='other'))originLabels.push('Other');
+      const originControlNumbers=new Map();
       filtered.forEach((record)=>{
-        const origin=record.origin.toUpperCase();
-        const matched=originLabels.slice(0,-1).find((label)=>origin===label||origin.startsWith(`${label} `)||origin.startsWith(`${label}-`));
-        const key=matched||'Other';
-        originCounts.set(key,(originCounts.get(key)||0)+1);
+        const controlNo=String(record.controlNo||'').trim().toLocaleUpperCase();
+        if(!controlNo)return;
+        const key=getOfficeLabel(record.origin)||'Other';
+        if(!originControlNumbers.has(key))originControlNumbers.set(key,new Set());
+        originControlNumbers.get(key).add(controlNo);
       });
-      const originItems=originLabels.map((label)=>({label,value:originCounts.get(label)||0}));
+      const originItems=originLabels.map((label)=>({label,value:originControlNumbers.get(label)?.size||0}));
       renderColumnChart('origin-chart',originItems);
     }
     function fillProfile(user) {
+      const timeoutSeconds=Number(user.Time_out_session||user.timeoutSession||sessionStorage.getItem('user_timeout_session'));
+      if(Number.isFinite(timeoutSeconds)&&timeoutSeconds>0)IDLE_TIMEOUT_MS=timeoutSeconds*1000;
       document.getElementById('user-chip').textContent = user.email;
       const fullName = String(user.name || [user.firstName, user.middleName, user.lastName, user.qualifier].filter(Boolean).join(' ')).trim();
       const role = String(user.roleName || user.role || user.userRole || 'User').trim();
+      applyRoleMenus(role);
       document.getElementById('sidebar-profile-label').textContent = `${role || 'User'} Profile`.toLocaleUpperCase();
       document.getElementById('sidebar-profile-name').textContent = (fullName || user.email || 'User').toLocaleUpperCase();
       document.getElementById('sidebar-profile-designation').textContent = user.designation || '';
@@ -525,12 +660,22 @@
         setProfileSelect('profile-office',officeOptions,'Select office',user.office);
       }
     }
+    function applyRoleMenus(roleValue) {
+      const role=String(roleValue||'').trim().toLowerCase();
+      document.querySelectorAll('[data-role-menu]').forEach((item)=>{
+        const group=item.dataset.roleMenu;
+        const visible=group==='registry'?['user','observer'].includes(role):group==='analytics'?role==='user':group==='administrator'?role==='administrator':false;
+        item.classList.toggle('hidden',!visible);
+      });
+    }
     function setProfileSelect(selectId,items,placeholder,selectedValue='') {
       const select=document.getElementById(selectId);
       select.replaceChildren(new Option(placeholder,''));
-      (items||[]).forEach((item)=>select.add(new Option(item.name,item.id)));
+      (items||[]).forEach((item)=>select.add(new Option(item.name,item.name)));
       select.disabled=!items||items.length===0;
-      select.value=String(selectedValue||'');
+      const selected=String(selectedValue||'');
+      const match=(items||[]).find((item)=>String(item.id)===selected||String(item.name)===selected);
+      select.value=match?String(match.name):selected;
     }
     async function loadProfileOptions() {
       try {
@@ -540,26 +685,53 @@
         officeOptions=Array.isArray(result.offices)?result.offices:[];
         profileOptionsLoaded=true;
         fillProfile(currentUser);
+        updateAnalytics();
       } catch(error) {
         console.error('Could not load profile dropdowns:',error);
         setProfileSelect('profile-rank',[],'Could not load ranks');
         setProfileSelect('profile-office',[],'Could not load offices');
       }
     }
+    function setSummaryCardsLoading(loading) {
+      summaryCardsLoading=loading;
+      document.querySelectorAll('#category-summary-content,#status-summary-content').forEach((panel)=>panel.setAttribute('aria-busy',String(loading)));
+      if(!loading)return;
+      ['category-rush-count','category-priority-count','category-routinary-count','category-total-count','stat-received','stat-forwarded','stat-returned-origin','stat-received-concerned','stat-resubmitted','stat-follow-up','stat-completed','stat-pending'].forEach((id)=>{
+        const count=document.getElementById(id);
+        if(!count)return;
+        const spinner=document.createElement('span');
+        spinner.className='summary-count-spinner';
+        spinner.setAttribute('role','img');
+        spinner.setAttribute('aria-label','Loading count');
+        count.replaceChildren(spinner);
+      });
+    }
     async function refreshRegistry() {
+      const previousRecords=registryRecords.slice();
+      setSummaryCardsLoading(true);
+      let updated=false;
       try {
         const result = await api('registryList');
         if (!result.success) {
           showFeedback('analytics-feedback', result.message || 'Could not load analytics records.');
           return;
         }
+        setSummaryCardsLoading(false);
         renderRegistry(result.records || []);
+        updated=true;
       } catch (error) {
         console.error('Could not load analytics records:',error);
         showFeedback('analytics-feedback','Could not load analytics records. Check your connection and try again.');
+      } finally {
+        if(!updated){
+          registryRecords=previousRecords;
+          setSummaryCardsLoading(false);
+          updateAnalytics();
+        }
       }
     }
     async function boot() {
+      if(window.MAINTENANCE_CHECK_PROMISE&&!(await window.MAINTENANCE_CHECK_PROMISE))return;
       if (!token || !fingerprint) {
         goToLogin();
         return;
@@ -581,7 +753,8 @@
         document.getElementById('app-layout').classList.remove('hidden');
         startIdleTimeout();
         loadProfileOptions();
-        refreshRegistry();
+        await loadReportPeriodSetting();
+        await refreshRegistry();
       } catch (error) {
         console.error('Session verification failed:', error);
         document.getElementById('loading-view').classList.add('hidden');
@@ -596,6 +769,7 @@
     }
     document.querySelectorAll('.nav-link').forEach((button)=>button.addEventListener('click',()=>{
       if (button.tagName==='A') return;
+      if (button.dataset.placeholderMenu !== undefined) return;
       if (button.dataset.dialog) {
         document.querySelectorAll('.nav-link').forEach((link)=>link.classList.toggle('active',link===button));
         document.getElementById(button.dataset.dialog).showModal();
@@ -615,12 +789,54 @@
       document.querySelectorAll('.nav-link').forEach((link)=>link.classList.toggle('active',Boolean(link.dataset.panel==='registry-panel')));
     }));
 
-    document.getElementById('report-period').addEventListener('change',()=>{
-      const custom=document.getElementById('report-period').value==='custom';
-      document.getElementById('custom-date-range').classList.toggle('hidden',!custom);
+    document.getElementById('category-summary-toggle').addEventListener('click',function(){
+      const content=document.getElementById('category-summary-content');
+      const expanded=this.getAttribute('aria-expanded')==='true';
+      content.hidden=expanded;
+      this.setAttribute('aria-expanded',String(!expanded));
+      this.querySelector('.material-symbols-rounded').textContent=expanded?'expand_more':'expand_less';
+      this.querySelector('.category-summary-toggle-label').textContent=expanded?'Expand':'Collapse';
+    });
+    document.getElementById('status-summary-toggle').addEventListener('click',function(){
+      const content=document.getElementById('status-summary-content');
+      const expanded=this.getAttribute('aria-expanded')==='true';
+      content.hidden=expanded;
+      this.setAttribute('aria-expanded',String(!expanded));
+      this.querySelector('.material-symbols-rounded').textContent=expanded?'expand_more':'expand_less';
+      this.querySelector('.status-summary-toggle-label').textContent=expanded?'Expand':'Collapse';
+    });
+    document.querySelectorAll('.stat-card[data-status-filter]').forEach((card)=>card.addEventListener('click',function(){
+      analyticsStatusFilter=this.dataset.statusFilter;
+      updateAnalytics();
+    }));
+    document.getElementById('status-chart-reset').addEventListener('click',function(){
+      analyticsStatusFilter='';
       updateAnalytics();
     });
-    ['custom-date-from','custom-date-to'].forEach((id)=>document.getElementById(id).addEventListener('change',updateAnalytics));
+    [['status-chart-toggle','status-chart'],['origin-chart-toggle','origin-chart']].forEach(([toggleId,contentId])=>{
+      document.getElementById(toggleId).addEventListener('click',function(){
+        const content=document.getElementById(contentId);
+        const expanded=this.getAttribute('aria-expanded')==='true';
+        content.hidden=expanded;
+        this.setAttribute('aria-expanded',String(!expanded));
+        this.querySelector('.material-symbols-rounded').textContent=expanded?'expand_more':'expand_less';
+        this.querySelector('.chart-toggle-label').textContent=expanded?'Expand':'Collapse';
+      });
+    });
+    document.getElementById('report-period').addEventListener('change',()=>{
+      syncReportPeriodVisibility();
+      if(document.getElementById('report-period').value==='custom'){
+        reportSettingVersion+=1;
+        document.getElementById('custom-date-from').value='';
+        document.getElementById('custom-date-to').value='';
+        reportSettingMessage('Choose both custom dates to save this reporting period.');
+        return;
+      }
+      saveReportPeriodSetting();
+    });
+    ['custom-date-from','custom-date-to'].forEach((id)=>document.getElementById(id).addEventListener('change',()=>{
+      if(document.getElementById('report-period').value==='custom')saveReportPeriodSetting();
+    }));
 
     document.getElementById('profile-form').addEventListener('submit',async(event)=>{
       event.preventDefault();

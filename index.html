@@ -196,6 +196,7 @@
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
   </style>
+  <script src="maintenance-guard.js"></script>
 </head>
 <body>
   <div class="page-loader" id="page-loader" role="status" aria-live="polite" aria-label="Preparing the Document Registry and Monitoring System">
@@ -257,7 +258,7 @@
             <button class="submit login-btn" type="submit">Login <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
             <p id="error-message" class="message d-none" role="status" aria-live="polite"></p>
           </form>
-          <p class="auth-switch">New to the registry? <button class="switch-link" type="button" id="show-register">Create an account</button></p>
+          <p class="auth-switch d-none" id="register-switch">New to the registry? <button class="switch-link" type="button" id="show-register">Create an account</button></p>
           </div>
           <div id="register-pane" class="d-none">
             <form id="register-form" novalidate>
@@ -270,8 +271,7 @@
                 <div class="register-field"><label class="field-label" for="register-email">Email</label><input id="register-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="name@office.gov.ph" required></div>
                 <div class="register-field"><label class="field-label" for="register-mobile">Mobile number</label><input id="register-mobile" name="number" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="e.g. +63 912 345 6789"></div>
                 <div class="register-field full"><label class="field-label" for="register-password">Password</label><div class="register-password-wrap"><input id="register-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="1024" required><button class="password-toggle" id="toggle-register-password" type="button" aria-label="Show password" aria-pressed="false" title="Show password"><svg class="icon-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><svg class="icon-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 3 18 18M10.6 6.2A10.8 10.8 0 0 1 12 6c6.1 0 9.5 6 9.5 6a16 16 0 0 1-3.1 3.6M6.2 6.3C3.8 7.8 2.5 12 2.5 12s3.4 6 9.5 6a10.8 10.8 0 0 0 4-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div><small class="field-hint">Use at least 12 characters.</small></div>
-                <div class="register-field"><label class="field-label" for="register-role">Role</label><select id="register-role" name="role" required disabled><option value="">Loading roles…</option></select></div>
-                <div class="register-field"><label class="field-label" for="register-rank">Rank</label><select id="register-rank" name="rank" required disabled><option value="">Loading ranks…</option></select></div>
+                <div class="register-field full"><label class="field-label" for="register-rank">Rank</label><select id="register-rank" name="rank" required disabled><option value="">Loading ranks…</option></select></div>
                 <div class="register-field full"><label class="field-label" for="register-office">Office</label><select id="register-office" name="office" required disabled><option value="">Loading offices…</option></select></div>
               </div>
               <div class="register-actions"><button class="submit" type="submit" id="register-submit">Create account</button></div>
@@ -395,8 +395,28 @@
       });
       return response.json();
     }
+    function landingPageForUser(user) {
+      const role = String(user?.roleName || user?.role || '').trim().toLowerCase();
+      return role === 'administrator' ? 'account.html' : 'dashboard.html';
+    }
+
+    let registrationAllowed = false;
+    const registrationAccessPromise = (async () => {
+      const registerLink = document.getElementById('show-register');
+      try {
+        const result = await postApi({ action: encodeBase64('registrationStatus') });
+        registrationAllowed = result?.success === true && result.allowRegistration === true;
+      } catch (error) {
+        console.warn('Could not check account registration settings:', error);
+        registrationAllowed = false;
+      }
+      document.getElementById('register-switch').classList.toggle('d-none', !registrationAllowed);
+      registerLink.classList.toggle('d-none', !registrationAllowed);
+      return registrationAllowed;
+    })();
 
     async function redirectIfAuthenticated() {
+      if (window.MAINTENANCE_CHECK_PROMISE && !(await window.MAINTENANCE_CHECK_PROMISE)) return true;
       const token = sessionStorage.getItem('auth_token') || '';
       const fingerprint = sessionStorage.getItem('auth_fingerprint') || '';
       if (!token || !fingerprint) return false;
@@ -408,7 +428,7 @@
           fingerprint: encodeBase64(fingerprint),
         });
         if (result?.success) {
-          window.location.replace('dashboard.html');
+          window.location.replace(landingPageForUser(result.user));
           return true;
         }
 
@@ -444,11 +464,10 @@
       try {
         const result = await postApi({ action: encodeBase64('dropdowns') });
         if (!result.success) throw new Error(result.message || 'Could not load registration lists.');
-        setOptions('register-role', result.roles, 'Select role');
         setOptions('register-rank', result.ranks, 'Select rank');
         setOptions('register-office', result.offices, 'Select office');
-        if (!result.roles.length || !result.ranks.length || !result.offices.length) {
-          throw new Error('One or more registration lists are empty.');
+        if (!result.ranks.length || !result.offices.length) {
+          throw new Error('The rank or office list is empty.');
         }
         registerOptionsLoaded = true;
       } catch (error) {
@@ -464,7 +483,8 @@
       box.classList.add('show');
     }
 
-    document.getElementById('show-register').addEventListener('click', () => {
+    document.getElementById('show-register').addEventListener('click', async () => {
+      if (!(await registrationAccessPromise)) return;
       document.getElementById('login-pane').classList.add('d-none');
       document.getElementById('register-pane').classList.remove('d-none');
       document.getElementById('accessTitle').textContent = 'Create your account';
@@ -483,6 +503,10 @@
 
     document.getElementById('register-form').addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (!(await registrationAccessPromise) || !registrationAllowed) {
+        showRegisterMessage('Account registration is currently disabled.');
+        return;
+      }
       const registerForm = event.currentTarget;
       if (!registerForm.reportValidity()) return;
       if (!registerOptionsLoaded) {
@@ -503,7 +527,6 @@
         designation: document.getElementById('register-designation').value.trim(),
         number: document.getElementById('register-mobile').value.trim(),
         password: document.getElementById('register-password').value,
-        role: document.getElementById('register-role').value,
         rank: document.getElementById('register-rank').value,
         office: document.getElementById('register-office').value,
         fingerprint: '',
@@ -544,7 +567,7 @@
       sessionStorage.setItem('user_name', result.user?.name || '');
       sessionStorage.setItem('user_designation', result.user?.designation || '');
       sessionStorage.setItem('user_id', result.user?.id || '');
-      window.location.assign('dashboard.html');
+      window.location.assign(landingPageForUser(result.user));
     }
 
     form.addEventListener('submit', async (event) => {
