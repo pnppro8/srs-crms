@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eff7ff">
+  <meta name="description" content="Document Registry and Monitoring System — register, track, and manage documents in one place.">
+  <title>Document Registry and Monitoring System | DRMS</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #122d50;
+      --blue: #1264e8;
+      --blue-dark: #0b53c8;
+      --ink-soft: #536b88;
+      --muted: #7186a1;
+      --line: #d9e7f5;
+      --sky: #e3f3ff;
+      --surface: #fff;
+      --focus: #75b8ff;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--navy);
+      background:
+        radial-gradient(ellipse at 87% 10%, rgba(113, 207, 255, .5), transparent 31rem),
+        radial-gradient(ellipse at 5% 96%, rgba(181, 217, 255, .55), transparent 36rem),
+        linear-gradient(135deg, #f7fbff 0%, #eaf4ff 100%);
+    }
+    .page-loader { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; overflow:hidden; color:#fff; background:transparent; }
+    .loader-panel { position:absolute; top:0; bottom:0; width:50.1%; background:#122d50; transition:transform .9s cubic-bezier(.76,0,.24,1),background-color .9s ease; }
+    .loader-panel-left { left:0; }
+    .loader-panel-right { right:0; }
+    .loader-content { position:relative; z-index:1; display:grid; justify-items:center; gap:15px; transition:opacity .3s ease,transform .45s ease; }
+    .loader-mark { width:52px; height:52px; border:4px solid rgba(255,255,255,.24); border-top-color:#75b8ff; border-right-color:#75b8ff; border-radius:50%; animation:loader-spin .8s linear infinite; }
+    .loader-caption { margin:0; color:#d6e9ff; font-size:11px; font-weight:700; letter-spacing:1.1px; text-transform:uppercase; }
+    .page-loader.is-opening .loader-panel-left,.page-loader.is-opening .loader-panel-right { background-color:rgba(18,45,80,.66); }
+    .page-loader.is-opening .loader-panel-left { transform:translateX(-101%); }
+    .page-loader.is-opening .loader-panel-right { transform:translateX(101%); }
+    .page-loader.is-opening .loader-content { opacity:0; transform:scale(.92); }
+    .page-loader.is-hidden { display:none; }
+    @keyframes loader-spin { to { transform:rotate(360deg); } }
+    button, input { font: inherit; }
+    .shell { width: min(1500px, calc(100% - 56px)); margin: 10px auto 0; }
+    .topbar {
+      min-height: 66px; display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 18px 11px 22px; background: rgba(255,255,255,.87);
+      border: 1px solid rgba(255,255,255,.95); box-shadow: 0 12px 34px rgba(31,75,119,.12);
+    }
+    .identity { display: flex; gap: 13px; align-items: center; }
+    .crest {
+      width: 34px; height: 38px; display: flex; place-items: center;
+      color: #fff;
+      font-size: 10px; font-weight: 900; letter-spacing: -.5px; text-align: center;
+    }
+    .crest img{width:100%; height:100%; object-fit:contain;}
+    .agency { margin: 0 0 2px; color: #7184a0; font-size: 9px; font-weight: 800; letter-spacing: 1.7px; }
+    .brand { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.3px; }
+    .product { margin: 2px 0 0; color: var(--ink-soft); font-size: 11px; }
+    .privacy-notice-button {
+      min-height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 13px;
+      border: 1px solid #d5e3f1; color: #3e5878; background: #f7fbff; cursor: pointer;
+      font-size: 12px; font-weight: 700;
+    }
+    .privacy-notice-button:hover { border-color: #8ebdf3; background: #fff; }
+    .privacy-notice-button svg { width: 15px; height: 15px; }
+    .privacy-dialog { width: min(760px, calc(100% - 28px)); padding: 0; border: 1px solid #d7e2ee; color: var(--navy); background: #fff; box-shadow: 0 28px 90px rgba(16,44,75,.35); }
+    .privacy-dialog:focus { outline: none; }
+    .privacy-dialog::backdrop { background: rgba(19,44,71,.58); }
+    .privacy-dialog-header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 22px; border-bottom: 1px solid var(--line); background: #fff; }
+    .privacy-dialog-header h2 { margin: 0; font-size: 17px; letter-spacing: -.3px; }
+    .privacy-dialog-close { width: 34px; height: 34px; border: 1px solid #d5e3f1; color: #3e5878; background: #fff; cursor: pointer; font-size: 20px; line-height: 1; }
+    .privacy-dialog-footer .privacy-dialog-close { width: 145px; min-width: 145px; height: 50px; padding: 0 18px; font-size: 12px; font-weight: 700; line-height: normal; }
+    #privacyNoticeAcknowledge,#privacyNoticeDone { width: 145px; min-width: 145px; height: 50px; padding: 0 18px; }
+    .privacy-dialog-close[hidden],.privacy-dialog-footer[hidden],#privacyNoticeAcknowledge[hidden],#privacyNoticeDone[hidden] { display: none !important; }
+    .privacy-dialog-content { max-height: calc(86vh - 140px); padding: 20px 24px; overflow-y: auto; color: #425d7c; font-size: 13px; line-height: 1.65; }
+    .privacy-dialog-content h3 { margin: 20px 0 7px; color: var(--navy); font-size: 14px; }
+    .privacy-dialog-content h3:first-child { margin-top: 0; }
+    .privacy-dialog-content p { margin: 7px 0 12px; }
+    .privacy-dialog-content ul,.privacy-dialog-content ol { margin: 8px 0 16px; padding-left: 22px; }
+    .privacy-dialog-content li { margin: 5px 0; padding-left: 3px; }
+    .privacy-dialog-footer { display: flex; justify-content: flex-end; padding: 14px 22px; border-top: 1px solid var(--line); background: #f8fbff; }
+    main {
+      min-height: min(790px, calc(100vh - 119px)); margin-top: 10px; display: grid;
+      grid-template-columns: 1.15fr 1fr; background: rgba(255,255,255,.78);
+      border: 1px solid #fff; box-shadow: 0 20px 50px rgba(29,76,122,.13);
+    }
+    .intro { padding: clamp(38px, 5vw, 76px) clamp(36px, 5vw, 76px) 32px; display: flex; flex-direction: column; }
+    .eyebrow {
+      width: fit-content; display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+      color: #075ddd; background: #edf6ff; border: 1px solid #cde3ff;
+      font-size: 10px; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase;
+    }
+    .eyebrow svg { width: 14px; height: 14px; }
+    h1 { max-width: 700px; margin: 24px 0 14px; color: var(--navy); font-size: clamp(44px, 5.5vw, 76px); line-height: .99; letter-spacing: -4.2px; }
+    h1 span { display: block; color: var(--blue); }
+    .lede { max-width: 650px; margin: 0; color: #566f8e; font-size: clamp(15px, 1.3vw, 18px); line-height: 1.8; }
+    .notice { max-width: 650px; margin-top: 17px; padding: 13px 15px; border-left: 3px solid #559af4; background: #f1f8ff; color: #536b88; font-size: 12px; line-height: 1.65; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: auto; padding-top: 34px; }
+    .metric { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding-top: 17px; }
+    .metric-icon { width: 37px; height: 37px; flex: 0 0 37px; display: grid; place-items: center; color: var(--blue); border: 1px solid #cce1ff; background: #f0f7ff; }
+    .metric-icon svg { width: 17px; height: 17px; }
+    .metric strong { display: block; font-size: 12px; }
+    .metric small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; line-height: 1.4; }
+    .access-area {
+      position: relative; overflow: hidden; display: grid; place-items: center; padding: 48px;
+      background: linear-gradient(145deg, rgba(222,240,255,.88), rgba(204,232,252,.92));
+      border-left: 1px solid rgba(255,255,255,.9);
+    }
+    .access-area::before, .access-area::after { content: ""; position: absolute; width: 13px; height: 13px; background: white; }
+    .access-area::before { top: 16%; right: 17%; width: 22px; height: 22px; }
+    .access-area::after { bottom: 16%; left: 18%; }
+    .access-card { position: relative; z-index: 1; width: min(100%, 620px); padding: 32px 30px 27px; background: rgba(255,255,255,.88); border: 1px solid white; box-shadow: 0 18px 40px rgba(42,101,153,.13); }
+    .card-kicker { margin: 0 0 10px; color: var(--blue); font-size: 9px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; }
+    h2 { margin: 0; font-size: 24px; letter-spacing: -.7px; }
+    .card-copy { margin: 9px 0 24px; color: #677e99; font-size: 13px; line-height: 1.6; }
+    .field-label { display: block; margin: 0 0 7px; color: #29486b; font-size: 11px; font-weight: 800; }
+    .input-wrap { position: relative; display: flex;
+    align-items: center;}
+    .input-wrap svg { position: absolute; left: 13px; top: 50%; width: 17px; height: 17px; color: #7791ad; transform: translateY(-50%); }
+    input { width: 100%; height: 48px; padding: 0 13px 0 41px; color: var(--navy); background: #fff; border: 1px solid #cddbeb; outline: none; }
+    #password { padding-right: 50px; }
+    .password-toggle { position:absolute; right:4px; width:42px; height:40px; display:grid; place-items:center; padding:0; border:0; color:#7186a1; background:transparent; cursor:pointer; }
+    .input-wrap .password-toggle svg { position:static; width:19px; height:19px; color:currentColor; transform:none; }
+    .register-password-wrap { position:relative; }
+    .register-password-wrap input { padding-right:50px; }
+    .register-password-wrap .password-toggle { top:2px; right:2px; }
+    .register-password-wrap .password-toggle svg { position:static; width:19px; height:19px; color:currentColor; transform:none; }
+    .password-toggle:hover,.password-toggle:focus-visible { color:var(--blue); background:#eef6ff; }
+    .password-toggle[aria-pressed="true"] .icon-show { display:none; }
+    .password-toggle[aria-pressed="false"] .icon-hide { display:none; }
+    input::placeholder { color: #9aabc0; }
+    input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(18,100,232,.13); }
+    .field-hint { margin: 8px 0 19px; color: #8294aa; font-size: 10px; line-height: 1.5; }
+    .submit {
+      width: 100%; min-height: 50px; display: flex; justify-content: center; align-items: center; gap: 10px;
+      border: 1px solid var(--blue); color: #fff; background: var(--blue); cursor: pointer; font-size: 13px; font-weight: 800;
+      transition: background .15s ease, transform .15s ease;
+    }
+    .submit:hover { background: var(--blue-dark); transform: translateY(-1px); }
+    .submit:disabled,.submit:disabled:hover { opacity: .55; cursor: not-allowed; background: var(--blue); transform: none; }
+    .submit svg { width: 16px; height: 16px; }
+    .privacy { display: flex; align-items: flex-start; gap: 8px; margin: 16px 0 0; color: #637d99; font-size: 10px; line-height: 1.55; }
+    .privacy svg { width: 14px; height: 14px; flex: 0 0 14px; color: #078c72; }
+    .message { display: none; margin: 14px 0 0; padding: 11px 12px; background: #fff6e6; border-left: 3px solid #e2a12a; color: #765b26; font-size: 11px; line-height: 1.5; }
+    .message.show { display: block; }
+    .message.success { border-left-color: #078c72; background: #eaf8f4; color: #245f51; }
+    .d-none { display: none !important; }
+    .auth-switch { margin: 17px 0 0; color: #7186a1; font-size: 11px; text-align: center; }
+    .switch-link { padding: 0; border: 0; color: var(--blue); background: none; cursor: pointer; font-size: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+    .register-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 14px; }
+    .register-field { min-width: 0; }
+    .register-field.full { grid-column: 1 / -1; }
+    .register-grid input, .register-grid select { width: 100%; height: 44px; padding: 0 11px; border: 1px solid #cddbeb; outline: none; color: var(--navy); background: #fff; }
+    .register-grid input:focus, .register-grid select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(18,100,232,.13); }
+    .register-grid select:disabled { color: #8294aa; background: #f5f9fd; }
+    .register-actions { margin-top: 18px; }
+    footer { min-height: 37px; display: flex; justify-content: space-between; align-items: center; padding: 0 7px; color: #657d98; font-size: 10px; }
+    footer span:last-child { text-align: right; }
+    @media (max-width: 900px) {
+      .shell { width: min(100% - 30px, 720px); }
+      main { grid-template-columns: 1fr; }
+      .intro { padding: 42px 34px 24px; }
+      h1 { font-size: clamp(48px, 9vw, 70px); }
+      .access-area { min-height: 470px; border-left: 0; border-top: 1px solid white; padding: 38px 24px; }
+      .metrics { margin-top: 30px; }
+    }
+    @media (max-width: 560px) {
+      .shell { width: calc(100% - 20px); margin-top: 8px; }
+      .topbar { min-height: 60px; padding: 9px 11px; }
+      .identity { gap: 9px; }
+      .crest { width: 29px; height: 33px; font-size: 9px; }
+      .agency { font-size: 8px; letter-spacing: 1.1px; }
+      .brand { font-size: 14px; }
+      .product { font-size: 10px; }
+      .privacy-notice-button { min-height: 36px; gap: 6px; padding: 0 9px; font-size: 10px; white-space: nowrap; }
+      .privacy-dialog-header { padding: 15px 16px; }
+      .privacy-dialog-content { max-height: calc(86vh - 125px); padding: 17px 16px; font-size: 12px; }
+      .privacy-dialog-footer { padding: 12px 16px; }
+      main { min-height: auto; }
+      .intro { padding: 32px 22px 20px; }
+      h1 { margin-top: 21px; font-size: clamp(43px, 12vw, 60px); letter-spacing: -2.8px; }
+      .lede { font-size: 14px; line-height: 1.72; }
+      .notice { font-size: 11px; }
+      .metrics { grid-template-columns: 1fr; gap: 0; margin-top: 21px; }
+      .metric { padding: 12px 0; }
+      .metric:first-child { border-top: 1px solid var(--line); }
+      .access-area { min-height: 0; padding: 24px 15px; }
+      .access-card { padding: 25px 20px 22px; }
+      .register-grid { grid-template-columns: 1fr; }
+      .register-field.full { grid-column: auto; }
+      footer { min-height: 46px; gap: 12px; font-size: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="page-loader" id="page-loader" role="status" aria-live="polite" aria-label="Preparing the Document Registry and Monitoring System">
+    <div class="loader-panel loader-panel-left" aria-hidden="true"></div>
+    <div class="loader-panel loader-panel-right" aria-hidden="true"></div>
+    <div class="loader-content" aria-hidden="true">
+      <span class="loader-mark"></span>
+      <p class="loader-caption">Preparing your workspace</p>
+    </div>
+  </div>
+  <div class="shell">
+    <header class="topbar" aria-label="Agency header">
+      <div class="identity">
+        <div class="crest" aria-label="DRMS mark"><img src="assets/images/PRO8.png"/></div>
+        <div>
+          <p class="agency">DOCUMENT MANAGEMENT WORKSPACE</p>
+          <p class="brand">DRMS</p>
+          <p class="product">Document Registry and Monitoring System</p>
+        </div>
+      </div>
+      <button class="privacy-notice-button" type="button" id="privacyNoticeButton" aria-haspopup="dialog" aria-controls="privacyNoticeDialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg>Data Privacy Notice
+      </button>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="pageTitle">
+        <div class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 2 2.1 6.1L20 10l-5.9 2.1L12 18l-2.1-5.9L4 10l5.9-1.9L12 2Z"/><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z"/></svg>DOCUMENTS, ORGANIZED AND TRACEABLE</div>
+        <h1 id="pageTitle">Bring every <span>document into view.</span></h1>
+        <p class="lede">Register incoming and outgoing documents, follow their movement, and see their current status. Keep records organized and make document handling easier to monitor across your office.</p>
+        <div class="notice">A reliable record of every document helps teams follow its path, identify the current action point, and maintain clear accountability from receipt through release.</div>
+        <div class="metrics" aria-label="System features">
+          <div class="metric"><span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><strong>Centralized records</strong><small>One organized registry</small></span></div>
+          <div class="metric"><span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg></span><span><strong>Trace document status</strong><small>Follow movement and action</small></span></div>
+          <div class="metric"><span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></span><span><strong>Accountable handling</strong><small>Clear ownership at each step</small></span></div>
+        </div>
+      </section>
+
+      <section class="access-area" aria-labelledby="accessTitle">
+        <div class="access-card">
+          <p class="card-kicker">DOCUMENT REGISTRY ACCESS</p>
+          <h2 id="accessTitle">Sign in to your workspace</h2>
+          <p class="card-copy" id="accessCopy">Use your authorized account to access the document registry and monitoring tools.</p>
+          <div id="login-pane">
+          <form id="login-form" novalidate>
+            <label class="field-label" for="email">Work email</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><circle cx="8" cy="11" r="2"/><path d="M5.5 16c.7-1.4 1.5-2 2.5-2s1.8.6 2.5 2M13 10h5M13 14h5"/></svg>
+              <input id="email" name="email" type="email" autocomplete="username" maxlength="254" placeholder="username@gmail.com" aria-describedby="userHint error-message" required>
+            </div>
+            <p id="userHint" class="field-hint">Use the account provided by your system administrator.</p>
+            <label class="field-label" for="password">Password</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>
+              <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+              <button class="password-toggle" id="toggle-login-password" type="button" aria-label="Show password" aria-pressed="false" title="Show password"><svg class="icon-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><svg class="icon-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 3 18 18M10.6 6.2A10.8 10.8 0 0 1 12 6c6.1 0 9.5 6 9.5 6a16 16 0 0 1-3.1 3.6M6.2 6.3C3.8 7.8 2.5 12 2.5 12s3.4 6 9.5 6a10.8 10.8 0 0 0 4-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button>
+            </div>
+            <br/>
+            <button class="submit login-btn" type="submit">Login <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <p id="error-message" class="message d-none" role="status" aria-live="polite"></p>
+          </form>
+          <p class="auth-switch">New to the registry? <button class="switch-link" type="button" id="show-register">Create an account</button></p>
+          </div>
+          <div id="register-pane" class="d-none">
+            <form id="register-form" novalidate>
+              <div class="register-grid">
+                <div class="register-field"><label class="field-label" for="register-firstname">Firstname</label><input id="register-firstname" name="firstname" autocomplete="given-name" maxlength="80" required></div>
+                <div class="register-field"><label class="field-label" for="register-middlename">Middlename</label><input id="register-middlename" name="middlename" autocomplete="additional-name" maxlength="80"></div>
+                <div class="register-field"><label class="field-label" for="register-lastname">Lastname</label><input id="register-lastname" name="lastname" autocomplete="family-name" maxlength="80" required></div>
+                <div class="register-field"><label class="field-label" for="register-qualifier">Qualifier</label><input id="register-qualifier" name="qualifier" placeholder="Jr., Sr., III" maxlength="30"></div>
+                <div class="register-field full"><label class="field-label" for="register-designation">Designation</label><input id="register-designation" name="designation" maxlength="120" required></div>
+                <div class="register-field"><label class="field-label" for="register-email">Email</label><input id="register-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="name@office.gov.ph" required></div>
+                <div class="register-field"><label class="field-label" for="register-mobile">Mobile number</label><input id="register-mobile" name="number" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="e.g. +63 912 345 6789"></div>
+                <div class="register-field full"><label class="field-label" for="register-password">Password</label><div class="register-password-wrap"><input id="register-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="1024" required><button class="password-toggle" id="toggle-register-password" type="button" aria-label="Show password" aria-pressed="false" title="Show password"><svg class="icon-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><svg class="icon-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 3 18 18M10.6 6.2A10.8 10.8 0 0 1 12 6c6.1 0 9.5 6 9.5 6a16 16 0 0 1-3.1 3.6M6.2 6.3C3.8 7.8 2.5 12 2.5 12s3.4 6 9.5 6a10.8 10.8 0 0 0 4-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div><small class="field-hint">Use at least 12 characters.</small></div>
+                <div class="register-field"><label class="field-label" for="register-role">Role</label><select id="register-role" name="role" required disabled><option value="">Loading roles…</option></select></div>
+                <div class="register-field"><label class="field-label" for="register-rank">Rank</label><select id="register-rank" name="rank" required disabled><option value="">Loading ranks…</option></select></div>
+                <div class="register-field full"><label class="field-label" for="register-office">Office</label><select id="register-office" name="office" required disabled><option value="">Loading offices…</option></select></div>
+              </div>
+              <div class="register-actions"><button class="submit" type="submit" id="register-submit">Create account</button></div>
+              <p id="register-message" class="message d-none" role="status" aria-live="polite"></p>
+            </form>
+            <p class="auth-switch">Already registered? <button class="switch-link" type="button" id="show-login">Back to login</button></p>
+          </div>
+          <p class="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="14" height="11"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg><span>System access is intended for authorized users. Handle registry information in accordance with your office policies.</span></p>
+        </div>
+      </section>
+    </main>
+    <footer><span>Digital document workflow · traceable from receipt to release</span><span>Document Registry and Monitoring System</span></footer>
+  </div>
+  <dialog class="privacy-dialog" id="privacyNoticeDialog" aria-labelledby="privacyNoticeTitle" tabindex="-1">
+    <div class="privacy-dialog-header">
+      <h2 id="privacyNoticeTitle">PNP Data Privacy Notice</h2>
+      <button class="privacy-dialog-close" id="privacyNoticeClose" type="button" aria-label="Close privacy notice">×</button>
+    </div>
+    <div class="privacy-dialog-content" id="privacyNoticeContent">
+      <h3>Collection and Use of Personal Data</h3>
+      <p>As part of the PNP's efforts to ensure compliance with data privacy laws, the survey may process, but is not limited to the following: Rank/Name, Office/Unit Assignment, Designation and Date designated, Assignment preferences, Civil status, Spouse/Partner occupation, Ages of Child/Children Present and permanent addresses.</p>
+
+      <h3>Protection and Retention</h3>
+      <p>Your Personal data will be:</p>
+      <ul>
+        <li>Processed and stored securely within the personnel-placement system.</li>
+        <li>Retained for the duration necessary to fulfil the stated purposes or required by law.</li>
+        <li>Protected from unauthorized access, processing, and disposal in accordance with the Data Privacy Act.</li>
+      </ul>
+
+      <h3>Rights of the Data Subject</h3>
+      <p>Under the Data Privacy Act of 2012, you have the following rights:</p>
+      <ol>
+        <li><strong>Right to Be Informed:</strong> Know if personal data is being collected or processed.</li>
+        <li><strong>Right to Object:</strong> You may refuse processing of data based on the consent or legitimate interest.</li>
+        <li><strong>Right to Access:</strong> You may request a copy of your personal data collected.</li>
+        <li><strong>Right to Rectify:</strong> You can correct any inaccurate or incomplete personal data.</li>
+        <li><strong>Right to Erasure or Blocking:</strong> You may request the deletion of your data, subject to existing laws and regulations.</li>
+        <li><strong>Right to Damages:</strong> You may be compensated for damages caused by inaccurate or unauthorized data use.</li>
+        <li><strong>Right to Data Portability:</strong> You may receive your data in a structured, electronic format.</li>
+        <li><strong>Right to File a Complaint:</strong> You may file a report of data privacy rights violations with the NPC.</li>
+      </ol>
+
+      <p><strong>Current survey-cycle notice (1.0):</strong> Your submitted responses are stored in the protected personnel-planning system and are available only to authorized administrators for approved personnel-planning purposes.</p>
+      <p><strong>End of PNP Data Privacy Notice</strong></p>
+      <p>You may now acknowledge this document below.</p>
+    </div>
+    <div class="privacy-dialog-footer" id="privacyNoticeFooter">
+      <button class="submit" id="privacyNoticeAcknowledge" type="button" disabled>Acknowledge</button>
+      <button class="privacy-dialog-close" id="privacyNoticeDone" type="button" hidden>Close</button>
+    </div>
+  </dialog>
+  <script>
+    (() => {
+      const loader = document.getElementById('page-loader');
+      const revealPage = () => {
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reducedMotion) {
+          loader.classList.add('is-hidden');
+          window.requestAnimationFrame(showPrivacyNoticeIfRequired);
+          return;
+        }
+        window.setTimeout(() => {
+          loader.classList.add('is-opening');
+          window.setTimeout(() => {
+            loader.classList.add('is-hidden');
+            showPrivacyNoticeIfRequired();
+          }, 950);
+        }, 350);
+      };
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', revealPage, { once:true });
+      } else {
+        revealPage();
+      }
+    })();
+
+    const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbx1hrl_2lj7VcbcUJ5w42u9xmp8KArTs7_p0BO65AJ39tZSYAKvD0raufinfWChZUoi/exec';
+    const form = document.querySelector('#login-form');
+    const emailInput = document.querySelector('#email');
+    const password = document.querySelector('#password');
+    const passwordToggle = document.querySelector('#toggle-login-password');
+    const registerPassword = document.querySelector('#register-password');
+    const registerPasswordToggle = document.querySelector('#toggle-register-password');
+    const message = document.querySelector('#error-message');
+    [[password,passwordToggle],[registerPassword,registerPasswordToggle]].forEach(([input,toggle])=>{
+      toggle.addEventListener('click',()=>{
+        const visible = input.type === 'password';
+        input.type = visible ? 'text' : 'password';
+        toggle.setAttribute('aria-pressed',String(visible));
+        toggle.setAttribute('aria-label',`${visible ? 'Hide' : 'Show'} password`);
+        toggle.title = `${visible ? 'Hide' : 'Show'} password`;
+      });
+    });
+    function showMessage(text, isSuccess = false) {
+      message.classList.remove('d-none');
+      message.textContent = text;
+      message.classList.toggle('success', isSuccess);
+      message.classList.add('show');
+    }
+
+    function encodeBase64(value) {
+      const bytes = new TextEncoder().encode(String(value ?? ''));
+      let binary = '';
+      bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
+      return btoa(binary);
+    }
+
+    async function sha256(value) {
+      const bytes = new TextEncoder().encode(value);
+      const digest = await crypto.subtle.digest('SHA-256', bytes);
+      return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function postApi(payload) {
+      const response = await fetch(APPS_SCRIPT_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        redirect: 'follow',
+      });
+      return response.json();
+    }
+
+    async function redirectIfAuthenticated() {
+      const token = sessionStorage.getItem('auth_token') || '';
+      const fingerprint = sessionStorage.getItem('auth_fingerprint') || '';
+      if (!token || !fingerprint) return false;
+
+      try {
+        const result = await postApi({
+          action: encodeBase64('session'),
+          token: encodeBase64(token),
+          fingerprint: encodeBase64(fingerprint),
+        });
+        if (result?.success) {
+          window.location.replace('dashboard.html');
+          return true;
+        }
+
+        ['auth_token','auth_fingerprint','user_number', 'user_email','user_name','user_designation','user_id']
+          .forEach((key)=>sessionStorage.removeItem(key));
+      } catch (error) {
+        console.warn('Could not verify the existing session:', error);
+      }
+      return false;
+    }
+
+    const PRIVACY_ACK_KEY = 'drms_pnp_privacy_notice_v1_acknowledged';
+    function hasAcknowledgedPrivacyNotice() {
+      try { return localStorage.getItem(PRIVACY_ACK_KEY) === 'true'; }
+      catch (error) { return false; }
+    }
+    function showPrivacyNoticeIfRequired() {
+      if (!hasAcknowledgedPrivacyNotice()) openPrivacyNotice(true);
+    }
+    const sessionCheckPromise = hasAcknowledgedPrivacyNotice()
+      ? redirectIfAuthenticated()
+      : Promise.resolve(false);
+
+    function setOptions(selectId, items, placeholder) {
+      const select = document.getElementById(selectId);
+      select.replaceChildren(new Option(placeholder, ''));
+      (items || []).forEach((item) => select.add(new Option(item.name, item.id)));
+      select.disabled = !items || items.length === 0;
+    }
+
+    let registerOptionsLoaded = false;
+    async function loadRegisterOptions() {
+      try {
+        const result = await postApi({ action: encodeBase64('dropdowns') });
+        if (!result.success) throw new Error(result.message || 'Could not load registration lists.');
+        setOptions('register-role', result.roles, 'Select role');
+        setOptions('register-rank', result.ranks, 'Select rank');
+        setOptions('register-office', result.offices, 'Select office');
+        if (!result.roles.length || !result.ranks.length || !result.offices.length) {
+          throw new Error('One or more registration lists are empty.');
+        }
+        registerOptionsLoaded = true;
+      } catch (error) {
+        showRegisterMessage('Registration lists could not be loaded. Please check the Apps Script deployment and CORS settings.');
+      }
+    }
+
+    function showRegisterMessage(text, success = false) {
+      const box = document.getElementById('register-message');
+      box.classList.remove('d-none');
+      box.textContent = text;
+      box.classList.toggle('success', success);
+      box.classList.add('show');
+    }
+
+    document.getElementById('show-register').addEventListener('click', () => {
+      document.getElementById('login-pane').classList.add('d-none');
+      document.getElementById('register-pane').classList.remove('d-none');
+      document.getElementById('accessTitle').textContent = 'Create your account';
+      document.getElementById('accessCopy').textContent = 'Enter your personnel details to request access to the document registry.';
+      if (!registerOptionsLoaded) loadRegisterOptions();
+      document.getElementById('register-firstname').focus();
+    });
+
+    document.getElementById('show-login').addEventListener('click', () => {
+      document.getElementById('register-pane').classList.add('d-none');
+      document.getElementById('login-pane').classList.remove('d-none');
+      document.getElementById('accessTitle').textContent = 'Sign in to your workspace';
+      document.getElementById('accessCopy').textContent = 'Use your authorized account to access the document registry and monitoring tools.';
+      emailInput.focus();
+    });
+
+    document.getElementById('register-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const registerForm = event.currentTarget;
+      if (!registerForm.reportValidity()) return;
+      if (!registerOptionsLoaded) {
+        showRegisterMessage('Wait for the role, rank, and office lists to load, then try again.');
+        return;
+      }
+
+      const button = document.getElementById('register-submit');
+      button.disabled = true;
+      button.textContent = 'Submitting…';
+      const raw = {
+        action: 'register',
+        email: document.getElementById('register-email').value.trim(),
+        firstname: document.getElementById('register-firstname').value.trim(),
+        middlename: document.getElementById('register-middlename').value.trim(),
+        lastname: document.getElementById('register-lastname').value.trim(),
+        qualifier: document.getElementById('register-qualifier').value.trim(),
+        designation: document.getElementById('register-designation').value.trim(),
+        number: document.getElementById('register-mobile').value.trim(),
+        password: document.getElementById('register-password').value,
+        role: document.getElementById('register-role').value,
+        rank: document.getElementById('register-rank').value,
+        office: document.getElementById('register-office').value,
+        fingerprint: '',
+      };
+      const payload = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, encodeBase64(value)]));
+
+      try {
+        const result = await postApi(payload);
+        showRegisterMessage(result.message || (result.success ? 'Registration submitted.' : 'Registration failed.'), result.success);
+        if (result.success) {
+          registerForm.reset();
+          registerPassword.type = 'password';
+          registerPasswordToggle.setAttribute('aria-pressed','false');
+          registerPasswordToggle.setAttribute('aria-label','Show password');
+          registerPasswordToggle.title = 'Show password';
+        }
+      } catch (error) {
+        showRegisterMessage('Could not reach the registration service. Check the Apps Script deployment and CORS settings.');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Create account';
+      }
+    });
+
+    function handleLoginResult(result, button, fingerprint) {
+      button.disabled = false;
+      button.innerHTML = 'Login <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+      password.value = '';
+      if (!result || !result.success) {
+        message.classList.remove('d-none');
+        showMessage(result?.message || 'Unable to sign in. Please try again.');
+        return;
+      }
+      sessionStorage.setItem('auth_token', result.user?.token || '');
+      sessionStorage.setItem('auth_fingerprint', fingerprint);
+      sessionStorage.setItem('user_email', result.user?.email || '');
+      sessionStorage.setItem('user_number', result.user?.number || '');
+      sessionStorage.setItem('user_name', result.user?.name || '');
+      sessionStorage.setItem('user_designation', result.user?.designation || '');
+      sessionStorage.setItem('user_id', result.user?.id || '');
+      window.location.assign('dashboard.html');
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (await sessionCheckPromise) return;
+      const email = emailInput.value.trim();
+      const rawPassword = password.value;
+      if (!email || !rawPassword) {
+        message.classList.remove('d-none');
+        showMessage(!email ? 'Enter your work email to continue.' : 'Enter your password to continue.');
+        (!email ? emailInput : password).focus();
+        return;
+      }
+
+      const button = document.querySelector('.login-btn');
+      button.innerHTML = 'Authenticating…';
+      button.disabled = true;
+      message.classList.add('d-none');
+
+      try {
+        const client = [
+          navigator.userAgent,
+          screen.width,
+          screen.height,
+          screen.colorDepth,
+          Intl.DateTimeFormat().resolvedOptions().timeZone,
+          navigator.language,
+        ].join('|');
+        const fingerprint = await sha256(client);
+        const payload = {
+          email: encodeBase64(email),
+          password: encodeBase64(rawPassword),
+          action: encodeBase64('login'),
+          fingerprint: encodeBase64(fingerprint),
+        };
+
+        const response = await fetch(APPS_SCRIPT_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        redirect: 'follow',
+        });
+        const result = await response.json();
+        handleLoginResult(result, button, fingerprint);
+      } catch (error) {
+        button.disabled = false;
+        button.innerHTML = 'Login <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+        password.value = '';
+        message.classList.remove('d-none');
+        showMessage('Could not reach the login service. Check the Apps Script deployment and CORS settings.');
+      }
+    });
+    [emailInput, password].forEach((field) => field.addEventListener('input', () => {
+      field.removeAttribute('aria-invalid');
+      message.classList.remove('show');
+      message.classList.remove('success');
+      message.classList.add('d-none');
+    }));
+    const privacyDialog = document.getElementById('privacyNoticeDialog');
+    const privacyCloseButton = document.getElementById('privacyNoticeClose');
+    const privacyAcknowledgeButton = document.getElementById('privacyNoticeAcknowledge');
+    const privacyDoneButton = document.getElementById('privacyNoticeDone');
+    const privacyFooter = document.getElementById('privacyNoticeFooter');
+    const privacyContent = document.getElementById('privacyNoticeContent');
+    let privacyNoticeReachedEnd = false;
+    function updatePrivacyAcknowledgeState() {
+      const atBottom = privacyContent.scrollTop + privacyContent.clientHeight >= privacyContent.scrollHeight - 3;
+      if (atBottom) privacyNoticeReachedEnd = true;
+      privacyAcknowledgeButton.disabled = !privacyNoticeReachedEnd;
+    }
+    function openPrivacyNotice(required = false) {
+      const acknowledged = hasAcknowledgedPrivacyNotice();
+      privacyCloseButton.hidden = required || !acknowledged;
+      privacyFooter.hidden = false;
+      privacyAcknowledgeButton.hidden = acknowledged && !required;
+      privacyDoneButton.hidden = !acknowledged || required;
+      if (!acknowledged) {
+        privacyNoticeReachedEnd = false;
+        privacyAcknowledgeButton.disabled = true;
+        privacyContent.scrollTop = 0;
+      }
+      if (!privacyDialog.open) {
+        privacyDialog.showModal();
+        privacyDialog.focus({ preventScroll: true });
+      }
+    }
+    document.getElementById('privacyNoticeButton').addEventListener('click', () => openPrivacyNotice());
+    privacyCloseButton.addEventListener('click', () => {
+      if (hasAcknowledgedPrivacyNotice()) privacyDialog.close();
+    });
+    privacyDoneButton.addEventListener('click', () => {
+      if (hasAcknowledgedPrivacyNotice()) privacyDialog.close();
+    });
+    privacyContent.addEventListener('scroll', updatePrivacyAcknowledgeState, { passive: true });
+    privacyContent.addEventListener('wheel', (event) => {
+      if (event.deltaY > 0) updatePrivacyAcknowledgeState();
+    }, { passive: true });
+    privacyAcknowledgeButton.addEventListener('click', () => {
+      if (!privacyNoticeReachedEnd) return;
+      try {
+        localStorage.setItem(PRIVACY_ACK_KEY, 'true');
+        privacyDialog.close();
+        if (sessionStorage.getItem('auth_token') && sessionStorage.getItem('auth_fingerprint')) {
+          redirectIfAuthenticated();
+        }
+      } catch (error) {
+        showMessage('Your acknowledgment could not be saved. Please enable browser storage and try again.');
+      }
+    });
+    privacyDialog.addEventListener('cancel', (event) => {
+      if (!hasAcknowledgedPrivacyNotice()) event.preventDefault();
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
