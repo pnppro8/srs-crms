@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eff7ff">
+  <title>Analytics Report Summary | DRMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+  <style>
+    :root { --navy:#122d50; --blue:#1264e8; --blue-dark:#0b53c8; --ink:#234363; --muted:#7186a1; --line:#dce7f2; --pale:#f4f9ff; --white:#fff; font-family:Inter,"Segoe UI",Arial,sans-serif; color:var(--navy); }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:#f2f7fc; }
+    button,input,select,textarea { font:inherit; }
+    button { cursor:pointer; }
+    .topbar { height:68px; position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; padding:0 28px; background:#fff; border-bottom:1px solid var(--line); }
+    .brand {height: 38px; display:flex; align-items:center; gap:12px;  }
+    .brand img{flex:1;width:100%; height:100%; object-fit:contain;}
+    .brand-mark { width:36px; height:36px; display:grid; place-items:center; color:white; background:var(--navy); font-size:10px; font-weight:900; }
+    .brand-title { margin:0; font-size:14px; font-weight:800; }
+    .brand-sub { margin:3px 0 0; color:var(--muted); font-size:10px; }
+    .top-actions { display:flex; align-items:center; gap:15px; }
+    .user-chip { color:#526b88; font-size:12px; font-weight:700; }
+    .logout { min-height:38px; padding:0 14px; border:1px solid #cfdae7; color:#344f70; background:#fff; font-size:12px; font-weight:800; }
+    .logout:hover:not(:disabled) { color:#a43333; border-color:#d99a9a; }
+    .logout:disabled { cursor:wait; opacity:.6; }
+    .app-layout { min-height:calc(100vh - 68px); display:grid; grid-template-columns:230px minmax(0,1fr); }
+    .sidebar { padding:24px 14px; background:#fff; border-right:1px solid var(--line); }
+    .side-label { margin:0 10px 12px; color:#8a9db2; font-size:9px; font-weight:900; letter-spacing:1.4px; text-transform:uppercase; }
+    .sidebar-profile { margin:0 10px 22px; padding-bottom:18px; border-bottom:1px solid var(--line); }
+    .sidebar-profile .side-label { margin:0 0 11px; }
+    .sidebar-profile-name { display:block; overflow:hidden; color:var(--navy); font-size:13px; font-weight:800; line-height:1.4; text-overflow:ellipsis; }
+    .sidebar-profile-designation,.sidebar-profile-role { display:block; margin-top:4px; overflow:hidden; color:var(--muted); font-size:11px; line-height:1.4; text-overflow:ellipsis; }
+    .sidebar-profile-role { color:#526b88; font-weight:700; }
+    .nav-link { width:100%; min-height:43px; display:flex; align-items:center; gap:10px; margin:3px 0; padding:0 11px; border:1px solid transparent; color:#506985; background:transparent; text-align:left; text-decoration:none; font-size:12px; font-weight:700; }
+    .nav-link:hover,.nav-link.active { color:#075ddd; background:#eef6ff; border-color:#d6e8fc; }
+    .material-symbols-rounded { display:inline-block; font-size:20px; font-weight:normal; line-height:1; font-style:normal; letter-spacing:normal; text-transform:none; white-space:nowrap; word-wrap:normal; direction:ltr; font-feature-settings:'liga'; -webkit-font-feature-settings:'liga'; -webkit-font-smoothing:antialiased; vertical-align:middle; }
+    .nav-icon { width:20px; flex:0 0 20px; text-align:center; font-size:19px; }
+    .button-icon { font-size:16px; }
+    .spin { animation:spin .8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .main { min-width:0; padding:30px clamp(18px,3vw,42px) 48px; }
+    .page-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:22px; }
+    .report-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+    .report-period {margin-top: 18px; min-height:41px; min-width:165px; padding:0 34px 0 12px; border:1px solid #cbd9e8; color:#385675; background:#fff; font:inherit; font-size:12px; font-weight:700; }
+    .date-range { display:flex; align-items:center; gap:8px; }
+    .date-range .field { width:150px; }
+    .date-range .field label { display:block; margin:0 0 4px; color:#526b88; font-size:10px; font-weight:700; }
+    .date-range input { width:100%; min-height:38px; padding:6px 8px; border:1px solid #cbd9e8; color:var(--navy); background:#fff; font:inherit; font-size:11px; }
+    .eyebrow { margin:0 0 7px; color:var(--blue); font-size:9px; font-weight:900; letter-spacing:1.4px; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(24px,3vw,34px); letter-spacing:-1px; }
+    .page-description { margin:7px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
+    .primary { min-height:41px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 15px; border:1px solid var(--blue); color:white; background:var(--blue); font-size:12px; font-weight:800; }
+    .primary:hover { background:var(--blue-dark); }
+    .secondary { min-height:38px; padding:0 13px; border:1px solid #cbd9e8; color:#385675; background:white; font-size:12px; font-weight:700; }
+    .danger { min-height:38px; padding:0 13px; border:1px solid #e4bcbc; color:#a43333; background:#fffafa; font-size:12px; font-weight:700; }
+    .analytics-overview { display:grid; grid-template-columns:minmax(0,3fr) minmax(280px,1fr); gap:14px; align-items:stretch; margin-bottom:21px; }
+    .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; min-width:0; }
+    .stat-card { min-height:104px; padding:14px 12px; background:white; border:1px solid var(--line); }
+    .stat-label { display:block; color:var(--navy); font-size:12px; font-weight:800; line-height:1.35; }
+    .stat-subtitle { display:block; min-height:14px; margin-top:3px; color:var(--muted); font-size:10px; font-weight:600; line-height:1.35; }
+    .stat-value { display:block; margin-top:9px; color:var(--blue); font-size:30px; font-weight:600; }
+    .priority-summary { display:flex; flex-direction:column; min-width:0; }
+    .priority-summary-head { padding:17px 18px; border-bottom:1px solid var(--line); }
+    .priority-summary-head h2 { margin:0; font-size:15px; }
+    .priority-summary-items { display:grid; grid-template-rows:repeat(3,minmax(0,1fr)); flex:1; padding:0px 18px 12px 18px; }
+    .priority-metric { display:grid; align-content:center; gap:7px; padding:10px 0; border-bottom:1px solid var(--line); }
+    .priority-metric:last-child { border-bottom:0; }
+    .priority-metric-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+    .priority-count { color:#53606b; font-size:25px; font-weight:400; letter-spacing:-.6px; }
+    .priority-name { margin-left:5px; color:#61707e; font-size:11px; }
+    .priority-share { color:#71808d; font-size:11px; white-space:nowrap; }
+    .priority-progress { height:7px; overflow:hidden; border-radius:5px; background:#e8edf1; }
+    .priority-progress-fill { display:block; width:0; height:100%; border-radius:inherit; background:#1ab18a; transition:width .25s ease; }
+    .panel { background:white; border:1px solid var(--line); }
+    .panel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:17px 19px; border-bottom:1px solid var(--line); }
+    .panel-head h2 { margin:0; font-size:15px; }
+    .chart-panel { margin-top:16px; }
+    .chart-panel .panel-head { min-height:58px; }
+    .chart-scroll { overflow-x:auto; padding:12px 14px 16px; }
+    .column-chart { display:block; width:100%; min-width:860px; height:auto; }
+    .column-chart.origin-chart { min-width:1100px; }
+    .chart-gridline { stroke:#d8dee7; stroke-width:1; }
+    .chart-tick,.chart-category,.chart-bar-value { fill:#52606d; font-family:inherit; }
+    .chart-tick { font-size:12px; }
+    .chart-category { font-size:11px; }
+    .chart-bar-value { font-size:11px; font-weight:700; }
+    .chart-column { fill:#1684e8; }
+    .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; max-width:900px; }
+    .field { min-width:0; }
+    .field.full { grid-column:1/-1; }
+    .field label { display:block; margin-bottom:6px; color:#355270; font-size:11px; font-weight:800; }
+    .field input,.field select,.field textarea { width:100%; min-height:42px; padding:9px 11px; border:1px solid #cbd9e8; border-radius:0; color:var(--navy); background:white; outline:none; font-size:12px; }
+    .field textarea { min-height:90px; resize:vertical; }
+    .field input:focus,.field select:focus,.field textarea:focus { border-color:var(--blue); box-shadow:0 0 0 3px #1264e81c; }
+    .field input[readonly] { color:#6b8098; background:#f3f7fb; }
+    .password-input-wrap { position:relative; }
+    .password-input-wrap input { padding-right:44px; }
+    .password-toggle { position:absolute; top:5px; right:5px; width:32px; height:32px; display:grid; place-items:center; padding:0; border:0; color:#526b88; background:transparent; }
+    .password-toggle:hover,.password-toggle:focus-visible { color:var(--blue); background:#eef6ff; }
+    .password-toggle .material-symbols-rounded { font-size:19px; }
+    .password-strength { margin-top:9px; }
+    .strength-label { display:block; margin-bottom:7px; color:var(--muted); font-size:10px; line-height:1.45; }
+    .strength-meter { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+    .strength-segment { height:8px; background:#edf2f7; transition:background-color .18s ease; }
+    .password-strength[data-strength="weak"] .strength-segment:nth-child(-n+1) { background:#dc3545; }
+    .password-strength[data-strength="normal"] .strength-segment:nth-child(-n+2) { background:#f39a32; }
+    .password-strength[data-strength="strong"] .strength-segment:nth-child(-n+3) { background:#198754; }
+    .form-actions { display:flex; gap:9px; margin-top:19px; }
+    .form-note { margin:0 0 18px; color:var(--muted); font-size:11px; line-height:1.55; }
+    .feedback { display:none; margin:14px 0 0; padding:11px 13px; border-left:3px solid #d5a43f; color:#755b28; background:#fff7e8; font-size:11px; }
+    .feedback.show { display:block; }
+    .feedback.success { border-left-color:#18846e; color:#245f51; background:#eaf8f4; }
+    .hidden { display:none !important; }
+    dialog { width:min(680px,calc(100% - 28px)); max-height:90vh; padding:0; border:1px solid #d7e2ee; border-radius:0; color:var(--navy); box-shadow:0 28px 90px #102c4b4a; }
+    dialog::backdrop { background:#132c4770; }
+    .dialog-head { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:17px 20px; border-bottom:1px solid var(--line); }
+    .dialog-head h2 { margin:0; font-size:17px; }
+    .dialog-close { width:32px; height:32px; border:1px solid var(--line); color:#526b88; background:white; font-size:18px; }
+    .dialog-body { padding:20px; overflow:auto; }
+    .dialog-footer { display:flex; justify-content:flex-start; padding:14px 22px; border-top:1px solid var(--line); background:#f8fbff; }
+    .session-loading { min-height:calc(100vh - 68px); display:grid; place-items:center; padding:24px; background:#f2f7fc; }
+    .session-loading-card { width:min(390px,100%); padding:32px 28px 28px; border:1px solid var(--line); background:#fff; box-shadow:0 16px 42px rgba(29,76,122,.10); text-align:center; }
+    .session-spinner { display:block; width:38px; height:38px; margin:0 auto; border:3px solid #dceafb; border-top-color:var(--blue); border-radius:50%; animation:session-spin .8s linear infinite; }
+    .session-loading-title { margin:17px 0 5px; color:var(--navy); font-size:15px; font-weight:800; }
+    .session-loading-copy { margin:0; color:var(--muted); font-size:11px; line-height:1.5; }
+    .session-progress { height:5px; margin-top:21px; overflow:hidden; background:#eaf1f8; }
+    .session-progress::after { content:""; display:block; width:38%; height:100%; background:var(--blue); animation:session-progress 1.35s ease-in-out infinite; }
+    @keyframes session-spin { to { transform:rotate(360deg); } }
+    @keyframes session-progress { 0% { transform:translateX(-110%); } 100% { transform:translateX(290%); } }
+    .access-denied { max-width:520px; margin:10vh auto; padding:32px; border:1px solid var(--line); background:white; text-align:center; }
+    @media(max-width:1200px) { .analytics-overview{grid-template-columns:1fr}.priority-summary-items{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr;gap:18px}.priority-metric{border-bottom:0;border-right:1px solid var(--line);padding:8px 12px 8px 0}.priority-metric:last-child{border-right:0} }
+    @media(max-width:980px) { .app-layout{grid-template-columns:190px minmax(0,1fr)} .stats{grid-template-columns:repeat(2,minmax(0,1fr))} }
+    @media(max-width:700px) { .topbar{height:60px;padding:0 14px}.session-loading{min-height:calc(100vh - 60px)}.session-loading-card{padding:28px 22px}.brand-sub{display:none}.user-chip{display:none}.app-layout{display:block}.sidebar{display:flex;align-items:stretch;gap:4px;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);overflow:auto}.sidebar>.side-label{display:none}.sidebar-profile{flex:0 0 190px;align-self:center;margin:0 8px 0 0;padding:0 12px 0 0;border-right:1px solid var(--line);border-bottom:0}.sidebar-profile .side-label{display:block;margin-bottom:6px}.sidebar-profile-name{font-size:11px}.sidebar-profile-designation,.sidebar-profile-role{font-size:10px}.nav-link{width:auto;min-width:max-content;margin:0;padding:0 10px}.main{padding:22px 13px 36px}.page-head{align-items:flex-start;flex-direction:column}.report-controls{width:100%;justify-content:flex-start}.report-period{width:100%}.date-range{width:100%}.date-range .field{width:50%;min-width:0}.panel-head{align-items:flex-start;flex-direction:column}.chart-scroll{padding:10px}.column-chart{min-width:860px}.column-chart.origin-chart{min-width:1100px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.stats{gap:8px}.stat-card{padding:13px;min-height:77px}.stat-value{font-size:18px}.priority-summary-items{gap:8px;padding:8px 12px}.priority-metric{padding-right:8px}.priority-count{font-size:21px} }
+    @media(prefers-reduced-motion:reduce) { .session-spinner,.session-progress::after { animation:none; } .session-progress::after { width:65%; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="assets/images/PRO8.png"/><div><p class="brand-title">Document Registry and Monitoring System</p><p class="brand-sub">Document traceability. Clear accountability.</p></div></div>
+    <div class="top-actions"><span class="user-chip" id="user-chip">Checking session…</span><button class="logout" id="logout-button" type="button" disabled><span class="material-symbols-rounded button-icon" aria-hidden="true">logout</span> Log out</button></div>
+  </header>
+  <main id="loading-view" class="session-loading" role="status" aria-live="polite" aria-busy="true">
+    <div class="session-loading-card">
+      <span class="session-spinner" aria-hidden="true"></span>
+      <p class="session-loading-title">Checking your session</p>
+      <p class="session-loading-copy">Verifying your access before loading analytics.</p>
+      <div class="session-progress" aria-hidden="true"></div>
+    </div>
+  </main>
+  <div id="app-layout" class="app-layout hidden">
+    <aside class="sidebar">
+      <div class="sidebar-profile" aria-label="Signed-in user profile">
+        <p class="side-label" id="sidebar-profile-label">User Profile</p>
+        <strong class="sidebar-profile-name" id="sidebar-profile-name">Loading profile…</strong>
+        <span class="sidebar-profile-designation" id="sidebar-profile-designation"></span>
+        <!-- <span class="sidebar-profile-role" id="sidebar-profile-role"></span> -->
+      </div>
+      <p class="side-label">Workspace</p>
+      <a class="nav-link" href="dashboard.html"><span class="material-symbols-rounded nav-icon" aria-hidden="true">inventory_2</span>Document Registry</a>
+      <a class="nav-link active" href="analytics.html" data-panel="registry-panel" aria-current="page"><span class="material-symbols-rounded nav-icon" aria-hidden="true">analytics</span>Analytics Report</a>
+      <button class="nav-link" data-dialog="profile-dialog"><span class="material-symbols-rounded nav-icon" aria-hidden="true">person</span>Update profile</button>
+      <button class="nav-link" data-dialog="password-dialog"><span class="material-symbols-rounded nav-icon" aria-hidden="true">lock</span>Update password</button>
+    </aside>
+    <main class="main">
+      <div id="registry-panel" class="view-panel">
+        <div class="page-head"><div><p class="eyebrow">DOCUMENT ANALYTICS</p><h1>Analytics Report Summary</h1><p class="page-description">Review document workflow status and priority by received date.</p></div><div class="report-controls"><select id="report-period" class="report-period" aria-label="Reporting period"><option value="today">Today</option><option value="week">This week</option><option value="month">This month</option><option value="year">This year</option><option value="custom">Custom date</option></select><div id="custom-date-range" class="date-range hidden"><div class="field"><label for="custom-date-from">From</label><input id="custom-date-from" type="date"></div><div class="field"><label for="custom-date-to">To</label><input id="custom-date-to" type="date"></div></div></div></div>
+        <div class="analytics-overview">
+        <div class="stats" aria-label="Registry counts by status">
+          <div class="stat-card"><span class="stat-label">Received</span><span class="stat-subtitle">For Initial Action</span><strong class="stat-value" id="stat-received">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Forwarded</span><span class="stat-subtitle">to Concerned Office</span><strong class="stat-value" id="stat-forwarded">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Returned</span><span class="stat-subtitle">to Originating Office for Correction</span><strong class="stat-value" id="stat-returned-origin">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Received</span><span class="stat-subtitle">by Concerned Office</span><strong class="stat-value" id="stat-received-concerned">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Resubmitted</span><span class="stat-subtitle">Corrected</span><strong class="stat-value" id="stat-resubmitted">0</strong></div>
+          <div class="stat-card"><span class="stat-label">For Further Action</span><span class="stat-subtitle">/Follow-up</span><strong class="stat-value" id="stat-follow-up">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Completed</span><span class="stat-subtitle">/ Closed</span><strong class="stat-value" id="stat-completed">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Pending</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-pending">0</strong></div>
+        </div>
+        <aside class="panel priority-summary" aria-labelledby="priority-summary-title">
+          <div class="priority-summary-head"><h2 id="priority-summary-title">Priority categories</h2></div>
+          <div class="priority-summary-items">
+            <div class="priority-metric"><div class="priority-metric-head"><div><strong class="priority-count" id="priority-rush-count">0</strong><span class="priority-name">RUSH</span></div><span class="priority-share" id="priority-rush-share">0%</span></div><div class="priority-progress"><span class="priority-progress-fill" id="priority-rush-bar"></span></div></div>
+            <div class="priority-metric"><div class="priority-metric-head"><div><strong class="priority-count" id="priority-priority-count">0</strong><span class="priority-name">PRIORITY</span></div><span class="priority-share" id="priority-priority-share">0%</span></div><div class="priority-progress"><span class="priority-progress-fill" id="priority-priority-bar"></span></div></div>
+            <div class="priority-metric"><div class="priority-metric-head"><div><strong class="priority-count" id="priority-routinary-count">0</strong><span class="priority-name">ROUTINARY</span></div><span class="priority-share" id="priority-routinary-share">0%</span></div><div class="priority-progress"><span class="priority-progress-fill" id="priority-routinary-bar"></span></div></div>
+          </div>
+        </aside>
+        </div>
+        <p id="analytics-feedback" class="feedback" role="status"></p>
+        <section class="panel chart-panel" aria-labelledby="status-chart-title">
+          <div class="panel-head"><h2 id="status-chart-title">Documents by workflow status</h2></div>
+          <div id="status-chart" class="chart-scroll"></div>
+        </section>
+        <section class="panel chart-panel" aria-labelledby="origin-chart-title">
+          <div class="panel-head"><h2 id="origin-chart-title">Documents by Origin Office</h2></div>
+          <div id="origin-chart" class="chart-scroll"></div>
+        </section>
+      </div>
+
+    </main>
+  </div>
+
+  <dialog id="profile-dialog" aria-labelledby="profile-dialog-title">
+    <div class="dialog-head"><h2 id="profile-dialog-title">Update profile</h2><button type="button" class="dialog-close" data-close-dialog="profile-dialog" aria-label="Close"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></div>
+    <div class="dialog-body">
+        <p class="form-note">You can update your basic profile information, rank, and office. Email, role, and account status are managed by an administrator.</p>
+        <form id="profile-form">
+          <div class="form-grid">
+            <div class="field"><label for="profile-firstname">First name</label><input id="profile-firstname" maxlength="80" required></div>
+            <div class="field"><label for="profile-middlename">Middle name</label><input id="profile-middlename" maxlength="80"></div>
+            <div class="field"><label for="profile-lastname">Last name</label><input id="profile-lastname" maxlength="80" required></div>
+            <div class="field"><label for="profile-qualifier">Qualifier</label><input id="profile-qualifier" maxlength="30" placeholder="Jr., Sr., III"></div>
+            <div class="field"><label for="profile-rank">Rank</label><select id="profile-rank" required disabled><option value="">Loading ranks…</option></select></div>
+            <div class="field"><label for="profile-designation">Designation</label><input id="profile-designation" maxlength="120" required></div>
+            <div class="field"><label for="profile-mobile">Mobile number</label><input id="profile-mobile" type="tel" autocomplete="tel" maxlength="30"></div>
+            <div class="field"><label for="profile-office">Office</label><select id="profile-office" required disabled><option value="">Loading offices…</option></select></div>
+          </div>
+          <p id="profile-feedback" class="feedback" role="status"></p>
+        </form>
+    </div>
+    <div class="dialog-footer"><button class="primary" type="submit" form="profile-form">Save profile</button></div>
+  </dialog>
+
+
+  <dialog id="password-dialog" aria-labelledby="password-dialog-title">
+    <div class="dialog-head"><h2 id="password-dialog-title">Update password</h2><button type="button" class="dialog-close" data-close-dialog="password-dialog" aria-label="Close"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></div>
+    <div class="dialog-body">
+        <p class="form-note">Choose a new password with at least 12 characters. You’ll need to sign in again after changing it.</p>
+        <form id="password-form">
+          <div class="form-grid">
+            <div class="field full"><label for="current-password">Current password</label><div class="password-input-wrap"><input id="current-password" type="password" autocomplete="current-password" required><button class="password-toggle" type="button" data-toggle-password="current-password" aria-label="Show current password" title="Show password"><span class="material-symbols-rounded" aria-hidden="true">visibility</span></button></div></div>
+            <div class="field"><label for="new-password">New password</label><div class="password-input-wrap"><input id="new-password" type="password" autocomplete="new-password" minlength="12" maxlength="1024" aria-describedby="password-strength-label" required><button class="password-toggle" type="button" data-toggle-password="new-password" aria-label="Show new password" title="Show password"><span class="material-symbols-rounded" aria-hidden="true">visibility</span></button></div></div>
+            <div class="field"><label for="confirm-password">Confirm new password</label><div class="password-input-wrap"><input id="confirm-password" type="password" autocomplete="new-password" minlength="12" maxlength="1024" required><button class="password-toggle" type="button" data-toggle-password="confirm-password" aria-label="Show confirm password" title="Show password"><span class="material-symbols-rounded" aria-hidden="true">visibility</span></button></div></div>
+            <div class="field full"><div id="password-strength" class="password-strength" data-strength="empty"><span id="password-strength-label" class="strength-label" aria-live="polite">Strong = 16+ characters with uppercase, lowercase, a number, and a symbol. Use at least 12 characters.</span><div class="strength-meter" role="img" aria-label="Password strength: empty"><span class="strength-segment"></span><span class="strength-segment"></span><span class="strength-segment"></span></div></div></div>
+          </div>
+          <p id="password-feedback" class="feedback" role="status"></p>
+        </form>
+    </div>
+    <div class="dialog-footer"><button class="primary" type="submit" form="password-form">Update password</button></div>
+  </dialog>
+
+  <div id="access-denied" class="access-denied hidden"><h1>Session expired</h1><p>Your session is no longer valid. Please sign in again.</p><button class="primary" id="return-login" type="button">Return to login</button></div>
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbx1hrl_2lj7VcbcUJ5w42u9xmp8KArTs7_p0BO65AJ39tZSYAKvD0raufinfWChZUoi/exec';
+    const token = sessionStorage.getItem('auth_token') || '';
+    const fingerprint = sessionStorage.getItem('auth_fingerprint') || '';
+    const IDLE_TIMEOUT_MS = 3 * 60 * 1000;
+    let currentUser = null;
+    let rankOptions = [];
+    let officeOptions = [];
+    let profileOptionsLoaded = false;
+    let registryRecords = [];
+    let idleTimer = null;
+    let isLoggingOut = false;
+
+    function encodeBase64(value) {
+      const bytes = new TextEncoder().encode(String(value ?? ''));
+      let binary = '';
+      bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
+      return btoa(binary);
+    }
+    async function api(action, fields = {}) {
+      const payload = Object.fromEntries(Object.entries({ action, token, fingerprint, ...fields }).map(([key, value]) => [key, encodeBase64(value)]));
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        redirect: 'follow',
+      });
+      return response.json();
+    }
+    function clearSession() {
+      sessionStorage.removeItem('auth_token'); sessionStorage.removeItem('auth_fingerprint');
+      sessionStorage.removeItem('user_email'); sessionStorage.removeItem('user_name');
+      sessionStorage.removeItem('user_designation'); sessionStorage.removeItem('user_id');
+      ['user_firstname','user_middlename','user_lastname','user_qualifier','user_rank','user_office','user_number']
+        .forEach((key)=>sessionStorage.removeItem(key));
+    }
+    function cacheUserSession(user) {
+      const values={
+        user_id:user.id||user.userId||'',
+        user_email:user.email||'',
+        user_name:user.name||'',
+        user_firstname:user.firstName||'',
+        user_middlename:user.middleName||'',
+        user_lastname:user.lastName||'',
+        user_qualifier:user.qualifier||'',
+        user_designation:user.designation||'',
+        user_rank:user.rank||'',
+        user_office:user.office||'',
+        user_number:user.number||user.mobileNumber||user.mobile||'',
+      };
+      Object.entries(values).forEach(([key,value])=>sessionStorage.setItem(key,String(value)));
+    }
+    function goToLogin() { clearSession(); window.location.assign('index.html'); }
+    async function logoutAndRedirect() {
+      if (isLoggingOut) return;
+      isLoggingOut = true;
+      clearTimeout(idleTimer);
+      try { await api('logout'); } catch (error) { console.error('Could not invalidate the server session:', error); }
+      goToLogin();
+    }
+    function resetIdleTimer() {
+      if (!currentUser || isLoggingOut) return;
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(logoutAndRedirect, IDLE_TIMEOUT_MS);
+    }
+    function startIdleTimeout() {
+      ['pointerdown','pointermove','keydown','wheel','touchstart'].forEach((eventName)=>{
+        document.addEventListener(eventName,resetIdleTimer,{passive:true});
+      });
+      resetIdleTimer();
+    }
+    function showFeedback(id, text, success = false) {
+      const box = document.getElementById(id); box.textContent = text;
+      box.classList.toggle('success', success); box.classList.add('show');
+    }
+    function displayDate(value) {
+      const text = String(value || '');
+      return text.includes('T') ? text.slice(0,10) : text;
+    }
+    function dateKey(value) {
+      const text=displayDate(value).trim();
+      const match=text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if(match)return `${match[1]}-${match[2].padStart(2,'0')}-${match[3].padStart(2,'0')}`;
+      const parsed=new Date(text);
+      return Number.isNaN(parsed.getTime())?'':`${parsed.getFullYear()}-${String(parsed.getMonth()+1).padStart(2,'0')}-${String(parsed.getDate()).padStart(2,'0')}`;
+    }
+    function localDateKey(date) {
+      return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+    }
+    function renderRegistry(records) {
+      registryRecords=records.map((record)=>({
+        date:dateKey(record.datereceived),
+        category:String(record.category||'').trim(),
+        origin:String(record.fromoriginatingoffice||record.originatingoffice||record.originoffice||'').trim(),
+        status:String(record.currentstatus||'').trim(),
+      }));
+      updateAnalytics();
+    }
+    function wrapChartLabel(label,maxChars) {
+      const lines=[];
+      let line='';
+      String(label).split(/\s+/).forEach((word)=>{
+        const candidate=line?`${line} ${word}`:word;
+        if(line&&candidate.length>maxChars){lines.push(line);line=word;}
+        else line=candidate;
+      });
+      if(line)lines.push(line);
+      return lines;
+    }
+    function renderColumnChart(containerId,items) {
+      const container=document.getElementById(containerId);
+      const ns='http://www.w3.org/2000/svg';
+      const width=1000;
+      const height=390;
+      const left=60;
+      const right=20;
+      const top=22;
+      const baseline=275;
+      const plotHeight=baseline-top;
+      const plotWidth=width-left-right;
+      const maxValue=Math.max(0,...items.map((item)=>item.value));
+      const axisMax=Math.max(4,Math.ceil(maxValue/4)*4);
+      const step=axisMax/4;
+      const slotWidth=plotWidth/items.length;
+      const chartTitle=document.getElementById(containerId==='status-chart'?'status-chart-title':'origin-chart-title').textContent;
+      const svg=document.createElementNS(ns,'svg');
+      svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+      svg.setAttribute('role','img');
+      svg.setAttribute('aria-label',`${chartTitle}. ${items.map((item)=>`${item.label}: ${item.value}`).join(', ')}`);
+      svg.classList.add('column-chart');
+      if(containerId==='origin-chart')svg.classList.add('origin-chart');
+
+      for(let tick=0;tick<=4;tick++){
+        const value=step*tick;
+        const y=baseline-(value/axisMax)*plotHeight;
+        const line=document.createElementNS(ns,'line');
+        line.setAttribute('x1',left);line.setAttribute('x2',width-right);
+        line.setAttribute('y1',y);line.setAttribute('y2',y);
+        line.classList.add('chart-gridline');svg.append(line);
+        const label=document.createElementNS(ns,'text');
+        label.setAttribute('x',left-12);label.setAttribute('y',y+4);
+        label.setAttribute('text-anchor','end');label.classList.add('chart-tick');
+        label.textContent=String(Number(value.toFixed(2)));
+        svg.append(label);
+      }
+
+      items.forEach((item,index)=>{
+        const center=left+slotWidth*(index+.5);
+        const barWidth=Math.min(62,slotWidth*.52);
+        const barHeight=(item.value/axisMax)*plotHeight;
+        const rect=document.createElementNS(ns,'rect');
+        rect.setAttribute('x',center-barWidth/2);
+        rect.setAttribute('y',baseline-barHeight);
+        rect.setAttribute('width',barWidth);
+        rect.setAttribute('height',barHeight);
+        rect.setAttribute('rx','2');
+        rect.classList.add('chart-column');
+        const title=document.createElementNS(ns,'title');
+        title.textContent=`${item.label}: ${item.value}`;
+        rect.append(title);svg.append(rect);
+
+        const valueLabel=document.createElementNS(ns,'text');
+        valueLabel.setAttribute('x',center);
+        valueLabel.setAttribute('y',Math.max(top+12,baseline-barHeight-7));
+        valueLabel.setAttribute('text-anchor','middle');
+        valueLabel.classList.add('chart-bar-value');
+        valueLabel.textContent=String(item.value);
+        svg.append(valueLabel);
+
+        const maxChars=Math.max(8,Math.floor((slotWidth-10)/6.2));
+        const lines=wrapChartLabel(item.label,maxChars);
+        const category=document.createElementNS(ns,'text');
+        category.setAttribute('x',center);category.setAttribute('y',baseline+21);
+        category.setAttribute('text-anchor','middle');category.classList.add('chart-category');
+        lines.forEach((lineText,lineIndex)=>{
+          const tspan=document.createElementNS(ns,'tspan');
+          tspan.setAttribute('x',center);tspan.setAttribute('dy',lineIndex===0?'0':'13');
+          tspan.textContent=lineText;category.append(tspan);
+        });
+        svg.append(category);
+      });
+      container.replaceChildren(svg);
+    }
+    function updateAnalytics() {
+      const period=document.getElementById('report-period').value;
+      const today=new Date();
+      let from='';
+      let to='';
+      let missingCustomDates=false;
+      if(period==='today')from=to=localDateKey(today);
+      else if(period==='week'){
+        const start=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+        start.setDate(start.getDate()-((start.getDay()+6)%7));
+        const end=new Date(start);end.setDate(start.getDate()+6);
+        from=localDateKey(start);to=localDateKey(end);
+      } else if(period==='month'){
+        from=localDateKey(new Date(today.getFullYear(),today.getMonth(),1));
+        to=localDateKey(new Date(today.getFullYear(),today.getMonth()+1,0));
+      } else if(period==='year'){
+        from=`${today.getFullYear()}-01-01`;to=`${today.getFullYear()}-12-31`;
+      } else {
+        const customFrom=document.getElementById('custom-date-from').value;
+        const customTo=document.getElementById('custom-date-to').value;
+        missingCustomDates=!customFrom&&!customTo;
+        from=customFrom||customTo;to=customTo||customFrom;
+      }
+
+      let filtered=[];
+      const feedback=document.getElementById('analytics-feedback');
+      if(missingCustomDates){
+        showFeedback('analytics-feedback','Choose a start date, an end date, or both to view the custom period.');
+      } else if(from&&to&&from>to){
+        showFeedback('analytics-feedback','The start date must be on or before the end date.');
+      } else {
+        feedback.classList.remove('show','success');
+        feedback.textContent='';
+        filtered=registryRecords.filter((record)=>record.date&&record.date>=from&&record.date<=to);
+      }
+
+      const statusCards=[
+        ['stat-received','Received'],
+        ['stat-forwarded','Forwarded to Concerned Office'],
+        ['stat-returned-origin','Returned to Originating Office for Correction'],
+        ['stat-received-concerned','Received by Concerned Office'],
+        ['stat-resubmitted','Returned Corrected / Resubmitted'],
+        ['stat-follow-up','For Further Action / Follow-up'],
+        ['stat-completed','Completed / Closed'],
+        ['stat-pending','Pending'],
+      ];
+      const statusCounts=new Map();
+      filtered.forEach((record)=>{
+        const key=record.status.toLowerCase();
+        statusCounts.set(key,(statusCounts.get(key)||0)+1);
+      });
+      const statusValues=statusCards.map(([id,label])=>({id,label,value:statusCounts.get(label.toLowerCase())||0}));
+      statusValues.forEach((item)=>{document.getElementById(item.id).textContent=String(item.value);});
+      renderColumnChart('status-chart',statusValues);
+
+      const priorityLabels=['RUSH','PRIORITY','ROUTINARY'];
+      const priorityCounts=new Map();
+      filtered.forEach((record)=>{
+        const key=record.category.toUpperCase();
+        priorityCounts.set(key,(priorityCounts.get(key)||0)+1);
+      });
+      const priorityItems=priorityLabels.map((label)=>({label,value:priorityCounts.get(label)||0}));
+      const priorityTotal=priorityItems.reduce((total,item)=>total+item.value,0);
+      priorityItems.forEach((item)=>{
+        const key=item.label.toLowerCase();
+        const share=priorityTotal?Math.round(item.value/priorityTotal*100):0;
+        document.getElementById(`priority-${key}-count`).textContent=item.value.toLocaleString();
+        document.getElementById(`priority-${key}-share`).textContent=`${share}%`;
+        const progress=document.getElementById(`priority-${key}-bar`);
+        progress.style.width=`${share}%`;
+        progress.setAttribute('aria-label',`${item.label}: ${share}% of these categories`);
+      });
+      const originLabels=['RPRMD','RID','ROD','RLRDD','RCADD','RCD','RIDMD','RETD','RPSMD','RICTMD','RHSU','RMFB','RPIO','PPO','CPO','MPS','Other'];
+      const originCounts=new Map();
+      filtered.forEach((record)=>{
+        const origin=record.origin.toUpperCase();
+        const matched=originLabels.slice(0,-1).find((label)=>origin===label||origin.startsWith(`${label} `)||origin.startsWith(`${label}-`));
+        const key=matched||'Other';
+        originCounts.set(key,(originCounts.get(key)||0)+1);
+      });
+      const originItems=originLabels.map((label)=>({label,value:originCounts.get(label)||0}));
+      renderColumnChart('origin-chart',originItems);
+    }
+    function fillProfile(user) {
+      document.getElementById('user-chip').textContent = user.email;
+      const fullName = String(user.name || [user.firstName, user.middleName, user.lastName, user.qualifier].filter(Boolean).join(' ')).trim();
+      const role = String(user.roleName || user.role || user.userRole || 'User').trim();
+      document.getElementById('sidebar-profile-label').textContent = `${role || 'User'} Profile`.toLocaleUpperCase();
+      document.getElementById('sidebar-profile-name').textContent = (fullName || user.email || 'User').toLocaleUpperCase();
+      document.getElementById('sidebar-profile-designation').textContent = user.designation || '';
+      // document.getElementById('sidebar-profile-role').textContent = role.toLocaleUpperCase();
+      document.getElementById('profile-firstname').value = user.firstName || '';
+      document.getElementById('profile-middlename').value = user.middleName || '';
+      document.getElementById('profile-lastname').value = user.lastName || '';
+      document.getElementById('profile-qualifier').value = user.qualifier || '';
+      document.getElementById('profile-designation').value = user.designation || '';
+      document.getElementById('profile-mobile').value = user.number || '';
+      if (profileOptionsLoaded) {
+        setProfileSelect('profile-rank',rankOptions,'Select rank',user.rank);
+        setProfileSelect('profile-office',officeOptions,'Select office',user.office);
+      }
+    }
+    function setProfileSelect(selectId,items,placeholder,selectedValue='') {
+      const select=document.getElementById(selectId);
+      select.replaceChildren(new Option(placeholder,''));
+      (items||[]).forEach((item)=>select.add(new Option(item.name,item.id)));
+      select.disabled=!items||items.length===0;
+      select.value=String(selectedValue||'');
+    }
+    async function loadProfileOptions() {
+      try {
+        const result=await api('dropdowns');
+        if(!result.success)throw new Error(result.message||'Could not load profile options.');
+        rankOptions=Array.isArray(result.ranks)?result.ranks:[];
+        officeOptions=Array.isArray(result.offices)?result.offices:[];
+        profileOptionsLoaded=true;
+        fillProfile(currentUser);
+      } catch(error) {
+        console.error('Could not load profile dropdowns:',error);
+        setProfileSelect('profile-rank',[],'Could not load ranks');
+        setProfileSelect('profile-office',[],'Could not load offices');
+      }
+    }
+    async function refreshRegistry() {
+      try {
+        const result = await api('registryList');
+        if (!result.success) {
+          showFeedback('analytics-feedback', result.message || 'Could not load analytics records.');
+          return;
+        }
+        renderRegistry(result.records || []);
+      } catch (error) {
+        console.error('Could not load analytics records:',error);
+        showFeedback('analytics-feedback','Could not load analytics records. Check your connection and try again.');
+      }
+    }
+    async function boot() {
+      if (!token || !fingerprint) {
+        goToLogin();
+        return;
+      }
+
+      try {
+        const result = await api('session');
+        if (!result.success || !result.user) {
+          goToLogin();
+          return;
+        }
+
+        currentUser = result.user;
+        cacheUserSession(currentUser);
+        fillProfile(currentUser);
+        renderRegistry(result.records || []);
+        document.getElementById('logout-button').disabled = false;
+        document.getElementById('loading-view').classList.add('hidden');
+        document.getElementById('app-layout').classList.remove('hidden');
+        startIdleTimeout();
+        loadProfileOptions();
+        refreshRegistry();
+      } catch (error) {
+        console.error('Session verification failed:', error);
+        document.getElementById('loading-view').classList.add('hidden');
+        document.querySelector('#access-denied h1').textContent = 'Unable to verify session';
+        document.querySelector('#access-denied p').textContent = 'The session could not be checked. Check your connection and sign in again.';
+        document.getElementById('access-denied').classList.remove('hidden');
+      }
+    }
+    function switchPanel(panelId) {
+      document.querySelectorAll('.view-panel').forEach((panel)=>panel.classList.toggle('hidden',panel.id!==panelId));
+      document.querySelectorAll('.nav-link').forEach((link)=>link.classList.toggle('active',link.dataset.panel===panelId));
+    }
+    document.querySelectorAll('.nav-link').forEach((button)=>button.addEventListener('click',()=>{
+      if (button.tagName==='A') return;
+      if (button.dataset.dialog) {
+        document.querySelectorAll('.nav-link').forEach((link)=>link.classList.toggle('active',link===button));
+        document.getElementById(button.dataset.dialog).showModal();
+        return;
+      }
+      switchPanel(button.dataset.panel);
+    }));
+    document.querySelectorAll('[data-close-dialog]').forEach((button)=>button.addEventListener('click',()=>{
+      document.getElementById(button.dataset.closeDialog).close();
+      document.querySelectorAll('.nav-link').forEach((link)=>link.classList.toggle('active',Boolean(link.dataset.panel==='registry-panel')));
+    }));
+    document.querySelectorAll('#profile-dialog,#password-dialog').forEach((dialog)=>dialog.addEventListener('close',()=>{
+      const feedbackId=dialog.id==='profile-dialog'?'profile-feedback':'password-feedback';
+      const feedback=document.getElementById(feedbackId);
+      feedback.classList.remove('show','success');
+      feedback.textContent='';
+      document.querySelectorAll('.nav-link').forEach((link)=>link.classList.toggle('active',Boolean(link.dataset.panel==='registry-panel')));
+    }));
+
+    document.getElementById('report-period').addEventListener('change',()=>{
+      const custom=document.getElementById('report-period').value==='custom';
+      document.getElementById('custom-date-range').classList.toggle('hidden',!custom);
+      updateAnalytics();
+    });
+    ['custom-date-from','custom-date-to'].forEach((id)=>document.getElementById(id).addEventListener('change',updateAnalytics));
+
+    document.getElementById('profile-form').addEventListener('submit',async(event)=>{
+      event.preventDefault();
+      if(!profileOptionsLoaded||!rankOptions.length||!officeOptions.length){showFeedback('profile-feedback','Rank and office options are still loading or unavailable. Please try again.');return;}
+      const form=event.currentTarget;
+      const submitButton=document.querySelector('button[form="profile-form"]');
+      submitButton.disabled=true;
+      submitButton.innerHTML='<span class="material-symbols-rounded button-icon spin" aria-hidden="true">progress_activity</span>Updating profile…';
+      showFeedback('profile-feedback','Updating profile…');
+      const fields={email:currentUser?.email||sessionStorage.getItem('user_email')||'',firstname:document.getElementById('profile-firstname').value,middlename:document.getElementById('profile-middlename').value,lastname:document.getElementById('profile-lastname').value,qualifier:document.getElementById('profile-qualifier').value,rank:document.getElementById('profile-rank').value,office:document.getElementById('profile-office').value,designation:document.getElementById('profile-designation').value,number:document.getElementById('profile-mobile').value};
+      let profileSaved=false;
+      try {
+        const result=await api('updateProfile',fields);
+        if(!result.success){showFeedback('profile-feedback',result.message||'Profile update failed.');return;}
+        profileSaved=true;
+        submitButton.disabled=false;
+        submitButton.textContent='Save profile';
+        showFeedback('profile-feedback',result.message||'Profile updated.',true);
+        setTimeout(()=>{
+          const dialog=document.getElementById('profile-dialog');
+          if(dialog.open)dialog.close();
+        },4000);
+        const session=await api('session');
+        if(!session.success||!session.user){goToLogin();return;}
+        currentUser=session.user;
+        cacheUserSession(currentUser);
+        fillProfile(currentUser);
+      } catch (error) {
+        console.error(profileSaved?'Session refresh after profile update failed:':'Profile update failed:',error);
+        showFeedback('profile-feedback',profileSaved?'Profile updated, but session details could not be refreshed. Please sign in again.':'Could not update the profile. Check your connection and try again.');
+      } finally {
+        submitButton.disabled=false;
+        submitButton.textContent='Save profile';
+      }
+    });
+    document.getElementById('password-form').addEventListener('submit',async(event)=>{
+      event.preventDefault(); const current=document.getElementById('current-password').value; const next=document.getElementById('new-password').value; const confirm=document.getElementById('confirm-password').value;
+      if(next!==confirm){showFeedback('password-feedback','New passwords do not match.');return;}
+      const form=event.currentTarget;
+      const submitButton=document.querySelector('button[form="password-form"]');
+      submitButton.disabled=true;
+      submitButton.innerHTML='<span class="material-symbols-rounded button-icon spin" aria-hidden="true">progress_activity</span>Updating password…';
+      showFeedback('password-feedback','Updating password…');
+      try {
+        const email = currentUser?.email || sessionStorage.getItem('user_email') || '';
+        const result=await api('passwordUpdate',{email,currentpassword:current,newpassword:next});
+        showFeedback('password-feedback',result.message||'Password update failed.',result.success);
+        if(result.success){
+          submitButton.textContent='Update password';
+          form.reset();
+          document.getElementById('new-password').dispatchEvent(new Event('input',{bubbles:true}));
+          setTimeout(()=>{
+            const dialog=document.getElementById('password-dialog');
+            if(dialog.open)dialog.close();
+            logoutAndRedirect();
+          },4000);
+        } else {
+          submitButton.disabled=false;
+          submitButton.textContent='Update password';
+        }
+      } catch (error) {
+        console.error('Password update failed:',error);
+        showFeedback('password-feedback','Could not update the password. Check your connection and try again.');
+        submitButton.disabled=false;
+        submitButton.textContent='Update password';
+      }
+    });
+    document.getElementById('new-password').addEventListener('input',(event)=>{
+      const password = event.currentTarget.value;
+      const meter = document.getElementById('password-strength');
+      const label = document.getElementById('password-strength-label');
+      const meterGraphic = meter.querySelector('.strength-meter');
+      if (!password) {
+        meter.dataset.strength = 'empty';
+        meterGraphic.setAttribute('aria-label','Password strength: empty');
+        label.textContent = 'Strong = 16+ characters with uppercase, lowercase, a number, and a symbol. Use at least 12 characters.';
+        return;
+      }
+      const variety = [/[a-z]/.test(password),/[A-Z]/.test(password),/[0-9]/.test(password),/[^A-Za-z0-9]/.test(password)].filter(Boolean).length;
+      const strength = password.length < 12 || variety < 3 ? 'weak' : (password.length >= 16 && variety === 4 ? 'strong' : 'normal');
+      meter.dataset.strength = strength;
+      meterGraphic.setAttribute('aria-label',`Password strength: ${strength}`);
+      label.textContent = `${strength[0].toUpperCase()} password · ${password.length}/12 characters. Strong requires 16+ characters plus uppercase, lowercase, a number, and a symbol.`;
+    });
+    document.querySelectorAll('[data-toggle-password]').forEach((button)=>button.addEventListener('click',()=>{
+      const input = document.getElementById(button.dataset.togglePassword);
+      const visible = input.type === 'password';
+      input.type = visible ? 'text' : 'password';
+      button.setAttribute('aria-label',`${visible ? 'Hide' : 'Show'} ${input.labels[0].textContent.toLowerCase()}`);
+      button.title = `${visible ? 'Hide' : 'Show'} password`;
+      button.querySelector('.material-symbols-rounded').textContent = visible ? 'visibility_off' : 'visibility';
+    }));
+    document.getElementById('logout-button').addEventListener('click',logoutAndRedirect);
+    document.getElementById('return-login').addEventListener('click',goToLogin);
+    boot();
+  </script>
+</body>
+</html>

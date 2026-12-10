@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eff7ff">
+  <title>Dashboard | Document Registry and Monitoring System</title>
+  <link rel="stylesheet" href="https://cdn.datatables.net/3.1.6/css/dataTables.dataTables.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+  <style>
+    :root { --navy:#122d50; --blue:#1264e8; --blue-dark:#0b53c8; --ink:#234363; --muted:#7186a1; --line:#dce7f2; --pale:#f4f9ff; --white:#fff; font-family:Inter,"Segoe UI",Arial,sans-serif; color:var(--navy); }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:#f2f7fc; }
+    button,input,select,textarea { font:inherit; }
+    button { cursor:pointer; }
+    .topbar { height:68px; position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; padding:0 28px; background:#fff; border-bottom:1px solid var(--line); }
+    .brand {height: 38px; display:flex; align-items:center; gap:12px;  }
+    .brand img{flex:1;width:100%; height:100%; object-fit:contain;}
+    .brand-mark { width:36px; height:36px; display:grid; place-items:center; color:white; background:var(--navy); font-size:10px; font-weight:900; }
+    .brand-title { margin:0; font-size:14px; font-weight:800; }
+    .brand-sub { margin:3px 0 0; color:var(--muted); font-size:10px; }
+    .top-actions { display:flex; align-items:center; gap:15px; }
+    .user-chip { color:#526b88; font-size:12px; font-weight:700; }
+    .logout { min-height:38px; padding:0 14px; border:1px solid #cfdae7; color:#344f70; background:#fff; font-size:12px; font-weight:800; }
+    .logout:hover:not(:disabled) { color:#a43333; border-color:#d99a9a; }
+    .logout:disabled { cursor:wait; opacity:.6; }
+    .app-layout { min-height:calc(100vh - 68px); display:grid; grid-template-columns:230px minmax(0,1fr); }
+    .sidebar { padding:24px 14px; background:#fff; border-right:1px solid var(--line); }
+    .side-label { margin:0 10px 12px; color:#8a9db2; font-size:9px; font-weight:900; letter-spacing:1.4px; text-transform:uppercase; }
+    .sidebar-profile { margin:0 10px 22px; padding-bottom:18px; border-bottom:1px solid var(--line); }
+    .sidebar-profile .side-label { margin:0 0 11px; }
+    .sidebar-profile-name { display:block; overflow:hidden; color:var(--navy); font-size:13px; font-weight:800; line-height:1.4; text-overflow:ellipsis; }
+    .sidebar-profile-designation,.sidebar-profile-role { display:block; margin-top:4px; overflow:hidden; color:var(--muted); font-size:11px; line-height:1.4; text-overflow:ellipsis; }
+    .sidebar-profile-role { color:#526b88; font-weight:700; }
+    .nav-link { width:100%; min-height:43px; display:flex; align-items:center; gap:10px; margin:3px 0; padding:0 11px; border:1px solid transparent; color:#506985; background:transparent; text-align:left; font-size:12px; font-weight:700; }
+    .nav-link:hover,.nav-link.active { color:#075ddd; background:#eef6ff; border-color:#d6e8fc; }
+    .sidebar a.nav-link,.sidebar a.nav-link:hover,.sidebar a.nav-link:visited { text-decoration:none; }
+    .material-symbols-rounded { display:inline-block; font-size:20px; font-weight:normal; line-height:1; font-style:normal; letter-spacing:normal; text-transform:none; white-space:nowrap; word-wrap:normal; direction:ltr; font-feature-settings:'liga'; -webkit-font-feature-settings:'liga'; -webkit-font-smoothing:antialiased; vertical-align:middle; }
+    .nav-icon { width:20px; flex:0 0 20px; text-align:center; font-size:19px; }
+    .button-icon { font-size:16px; }
+    .spin { animation:spin .8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .main { min-width:0; padding:30px clamp(18px,3vw,42px) 48px; }
+    .page-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:22px; }
+    .eyebrow { margin:0 0 7px; color:var(--blue); font-size:9px; font-weight:900; letter-spacing:1.4px; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(24px,3vw,34px); letter-spacing:-1px; }
+    .page-description { margin:7px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
+    .primary { min-height:41px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 15px; border:1px solid var(--blue); color:white; background:var(--blue); font-size:12px; font-weight:800; }
+    .primary:hover { background:var(--blue-dark); }
+    .secondary { display: flex;
+    align-items: center; min-height:38px; padding:0 13px; border:1px solid #cbd9e8; color:#385675; background:white; font-size:12px; font-weight:700; }
+    .danger { min-height:38px; padding:0 13px; border:1px solid #e4bcbc; color:#a43333; background:#fffafa; font-size:12px; font-weight:700; display: flex;
+    align-items: center;}
+    .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:21px; }
+    .stat-card { min-height:104px; padding:15px 16px; background:white; border:1px solid var(--line); }
+    .stat-label { display:block; color:var(--navy); font-size:12px; font-weight:800; line-height:1.35; }
+    .stat-subtitle { display:block; min-height:14px; margin-top:3px; color:var(--muted); font-size:10px; font-weight:600; line-height:1.35; }
+    .stat-value { display:block; margin-top:9px; color:var(--blue); font-size:21px; font-weight:800; }
+    .panel { background:white; border:1px solid var(--line); }
+    .panel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:17px 19px; border-bottom:1px solid var(--line); }
+    .panel-head h2 { margin:0; font-size:15px; }
+    .panel-title-group { display:flex; align-items:center; gap:12px; min-width:0; }
+    .table-wrap { padding:12px 16px 18px; overflow-x:auto; }
+    .table-loading-cell { height:150px; color:#60758c !important; background:#fff; text-align:center !important; }
+    .table-loading-content { display:grid; justify-items:center; gap:14px; font-size:14px; }
+    .registry-loader { width:34px; height:34px; border:4px solid #dcebe6; border-top-color:#087a59; border-right-color:#087a59; border-radius:50%; animation:registry-loader-spin .8s linear infinite; }
+    @keyframes registry-loader-spin { to { transform:rotate(360deg); } }
+    #registry-table { width:100%; min-width:1150px; font-size:11px; }
+    table.dataTable thead th { color:#435e7d; font-size:10px; }
+    table.dataTable tbody td { color:#39536f; vertical-align:middle; }
+    .status-badge { display:inline-block; padding:5px 7px; border:1px solid #cfe1f3; color:#245987; background:#f0f7ff; white-space:nowrap; font-size:10px; font-weight:700; }
+    .category-badge { display:inline-flex; min-height:25px; align-items:center; justify-content:center; padding:4px 8px; border:1px solid transparent; white-space:nowrap; font-size:10px; font-weight:800; letter-spacing:.25px; }
+    .category-rush { border-color:#f2c5c2; color:#a52822; background:#fff0ef; }
+    .category-priority { border-color:#c6dcfa; color:#1757a6; background:#edf5ff; }
+    .category-routinary { border-color:#bee4d1; color:#187044; background:#edf9f2; }
+    .row-actions { display:flex; gap:4px; white-space:nowrap; }
+    .row-action { min-height:27px; display:inline-flex; align-items:center; gap:3px; padding:0 7px; border:1px solid #d4dfeb; color:#395673; background:white; font-size:9px; font-weight:700; }
+    .row-action:hover { color:var(--blue); border-color:#9cc4f0; }
+    .row-action.delete:hover { color:#a43333; border-color:#dfaaaa; }
+    .content-panel { padding:22px; }
+    .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; max-width:900px; }
+    .field { min-width:0; }
+    .field.full { grid-column:1/-1; }
+    .field label { display:block; margin-bottom:6px; color:#355270; font-size:11px; font-weight:800; }
+    .field input,.field select,.field textarea { width:100%; min-height:42px; padding:9px 11px; border:1px solid #cbd9e8; border-radius:0; color:var(--navy); background:white; outline:none; font-size:12px; }
+    .field textarea { min-height:90px; resize:vertical; }
+    .field input:focus,.field select:focus,.field textarea:focus { border-color:var(--blue); box-shadow:0 0 0 3px #1264e81c; }
+    .field input[readonly] { color:#6b8098; background:#f3f7fb; }
+    .password-input-wrap { position:relative; }
+    .password-input-wrap input { padding-right:44px; }
+    .password-toggle { position:absolute; top:5px; right:5px; width:32px; height:32px; display:grid; place-items:center; padding:0; border:0; color:#526b88; background:transparent; }
+    .password-toggle:hover,.password-toggle:focus-visible { color:var(--blue); background:#eef6ff; }
+    .password-toggle .material-symbols-rounded { font-size:19px; }
+    .password-strength { margin-top:9px; }
+    .strength-label { display:block; margin-bottom:7px; color:var(--muted); font-size:10px; line-height:1.45; }
+    .strength-meter { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+    .strength-segment { height:8px; background:#edf2f7; transition:background-color .18s ease; }
+    .password-strength[data-strength="weak"] .strength-segment:nth-child(-n+1) { background:#dc3545; }
+    .password-strength[data-strength="normal"] .strength-segment:nth-child(-n+2) { background:#f39a32; }
+    .password-strength[data-strength="strong"] .strength-segment:nth-child(-n+3) { background:#198754; }
+    .form-actions { display:flex; gap:9px; margin-top:19px; }
+    .form-note { margin:0 0 18px; color:var(--muted); font-size:11px; line-height:1.55; }
+    .feedback { display:none; margin:14px 0 0; padding:11px 13px; border-left:3px solid #d5a43f; color:#755b28; background:#fff7e8; font-size:11px; }
+    .feedback.show { display:block; }
+    .feedback.success { border-left-color:#18846e; color:#245f51; background:#eaf8f4; }
+    .hidden { display:none !important; }
+    dialog { width:min(680px,calc(100% - 28px)); max-height:90vh; padding:0; border:1px solid #d7e2ee; border-radius:0; color:var(--navy); box-shadow:0 28px 90px #102c4b4a; }
+    dialog::backdrop { background:#132c4770; }
+    .dialog-head { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:17px 20px; border-bottom:1px solid var(--line); }
+    .dialog-head h2 { margin:0; font-size:17px; }
+    .dialog-close { width:32px; height:32px; border:1px solid var(--line); color:#526b88; background:white; font-size:18px; }
+    .dialog-body { padding:20px; overflow:auto; }
+    .dialog-footer { display:flex; justify-content:flex-start; padding:14px 22px; border-top:1px solid var(--line); background:#f8fbff; }
+    .delete-confirm-dialog { width:min(460px,calc(100% - 28px)); }
+    .delete-confirm-copy { margin:0; color:var(--muted); font-size:12px; line-height:1.6; }
+    .delete-confirm-summary { display:block; margin-top:12px; padding:11px 12px; overflow-wrap:anywhere; color:var(--navy); background:#f3f7fb; font-size:12px; font-weight:700; }
+    .delete-confirm-footer { justify-content:flex-end; gap:9px; }
+    .record-details-dialog { width:min(900px,calc(100% - 28px)); }
+    .record-detail-hero { padding:4px 0 19px; border-bottom:1px solid var(--line); }
+    .record-detail-hero h2 { margin:0; color:var(--navy); font-size:clamp(20px,3vw,28px); line-height:1.3; }
+    .record-detail-description { margin:9px 0 0; color:#526b88; font-size:13px; line-height:1.6; white-space:pre-wrap; }
+    .record-detail-badges { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:14px; }
+    .record-control-badge { display:inline-flex; min-height:25px; align-items:center; padding:4px 9px; color:#344f70; background:#f2f6fb; border:1px solid #dce7f2; font-size:10px; font-weight:800; }
+    .record-timeline-heading { margin:0 0 12px; color:var(--navy); font-size:15px; }
+    .timeline-entry { display:grid; grid-template-columns:145px minmax(0,1fr); }
+    .timeline-date { position:relative; padding:16px 18px 20px 0; border-right:1px solid #dce7f2; color:#526b88; text-align:right; }
+    .timeline-date::after { content:""; position:absolute; top:19px; right:-6px; width:11px; height:11px; border:2px solid white; border-radius:50%; background:var(--blue); box-shadow:0 0 0 1px #b6d4f6; }
+    .timeline-date strong,.timeline-date span { display:block; }
+    .timeline-date strong { font-size:12px; }
+    .timeline-date span { margin-top:4px; color:var(--muted); font-size:10px; }
+    .timeline-card { margin:0 0 12px 18px; padding:14px 16px; border:1px solid var(--line); background:white; }
+    .timeline-card h4 { margin:0; color:var(--navy); font-size:13px; line-height:1.45; }
+    .timeline-details { margin-top:10px; color:#526b88; font-size:11px; line-height:1.55; }
+    .timeline-detail-line { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .timeline-detail-line strong  {
+    color: #355270;
+    font-weight: 500;
+}
+.action-buttons { display:flex; gap:9px; }
+    .timeline-empty { padding:20px; border:1px dashed #cbd9e8; color:var(--muted); font-size:12px; text-align:center; }
+    @media(max-width:600px) { .timeline-entry{grid-template-columns:90px minmax(0,1fr)}.timeline-date{padding-right:12px}.timeline-card{margin-left:12px;padding:12px}.record-details-dialog .dialog-body{padding:16px} }
+    .danger:disabled { cursor:wait; opacity:.65; }
+    .session-loading { min-height:calc(100vh - 68px); display:grid; place-items:center; padding:24px; background:#f2f7fc; }
+    .session-loading-card { width:min(390px,100%); padding:32px 28px 28px; border:1px solid var(--line); background:#fff; box-shadow:0 16px 42px rgba(29,76,122,.10); text-align:center; }
+    .session-spinner { display:block; width:38px; height:38px; margin:0 auto; border:3px solid #dceafb; border-top-color:var(--blue); border-radius:50%; animation:session-spin .8s linear infinite; }
+    .session-loading-title { margin:17px 0 5px; color:var(--navy); font-size:15px; font-weight:800; }
+    .session-loading-copy { margin:0; color:var(--muted); font-size:11px; line-height:1.5; }
+    .session-progress { height:5px; margin-top:21px; overflow:hidden; background:#eaf1f8; }
+    .session-progress::after { content:""; display:block; width:38%; height:100%; background:var(--blue); animation:session-progress 1.35s ease-in-out infinite; }
+    @keyframes session-spin { to { transform:rotate(360deg); } }
+    @keyframes session-progress { 0% { transform:translateX(-110%); } 100% { transform:translateX(290%); } }
+    .access-denied { min-height:calc(100vh - 68px); display:grid; place-items:center; padding:24px; }
+    .access-denied-card { width:min(520px,100%); padding:32px; border:1px solid var(--line); background:white; text-align:center; }
+    @media(max-width:980px) { .app-layout{grid-template-columns:190px minmax(0,1fr)} .stats{grid-template-columns:repeat(2,minmax(0,1fr))} }
+    @media(max-width:700px) { .topbar{height:60px;padding:0 14px}.session-loading{min-height:calc(100vh - 60px)}.access-denied{min-height:calc(100vh - 60px)}.session-loading-card{padding:28px 22px}.brand-sub{display:none}.user-chip{display:none}.app-layout{display:block}.sidebar{display:flex;align-items:stretch;gap:4px;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);overflow:auto}.sidebar>.side-label{display:none}.sidebar-profile{flex:0 0 190px;align-self:center;margin:0 8px 0 0;padding:0 12px 0 0;border-right:1px solid var(--line);border-bottom:0}.sidebar-profile .side-label{display:block;margin-bottom:6px}.sidebar-profile-name{font-size:11px}.sidebar-profile-designation,.sidebar-profile-role{font-size:10px}.nav-link{width:auto;min-width:max-content;margin:0;padding:0 10px}.main{padding:22px 13px 36px}.page-head{align-items:flex-start;flex-direction:column}.page-head .primary{width:100%}.panel-head{align-items:flex-start;flex-direction:column}.table-wrap{padding:9px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.stats{gap:8px}.stat-card{padding:13px;min-height:77px}.stat-value{font-size:18px} }
+    @media(prefers-reduced-motion:reduce) { .session-spinner,.session-progress::after,.registry-loader { animation:none; } .session-progress::after { width:65%; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="assets/images/PRO8.png"/><div><p class="brand-title">Document Registry and Monitoring System</p><p class="brand-sub">Document traceability. Clear accountability.</p></div></div>
+    <div class="top-actions"><span class="user-chip" id="user-chip">Checking session…</span><button class="logout" id="logout-button" type="button" disabled><span class="material-symbols-rounded button-icon" aria-hidden="true">logout</span> Log out</button></div>
+  </header>
+  <main id="loading-view" class="session-loading" role="status" aria-live="polite" aria-busy="true">
+    <div class="session-loading-card">
+      <span class="session-spinner" aria-hidden="true"></span>
+      <p class="session-loading-title">Checking your session</p>
+      <p class="session-loading-copy">Verifying your access before loading the dashboard.</p>
+      <div class="session-progress" aria-hidden="true"></div>
+    </div>
+  </main>
+  <div id="app-layout" class="app-layout hidden">
+     <aside class="sidebar">
+      <div class="sidebar-profile" aria-label="Signed-in user profile">
+        <p class="side-label" id="sidebar-profile-label">User Profile</p>
+        <strong class="sidebar-profile-name" id="sidebar-profile-name">Loading profile…</strong>
+        <span class="sidebar-profile-designation" id="sidebar-profile-designation"></span>
+        <!-- <span class="sidebar-profile-role" id="sidebar-profile-role"></span> -->
+      </div>
+      <p class="side-label">Workspace</p>
+      <a class="nav-link active" href="dashboard.html" data-panel="registry-panel" aria-current="page"><span class="material-symbols-rounded nav-icon" aria-hidden="true">inventory_2</span>Document Registry</a>
+      <a class="nav-link" href="analytics.html"><span class="material-symbols-rounded nav-icon" aria-hidden="true">analytics</span>Analytics Report</a>
+      <button class="nav-link" data-dialog="profile-dialog"><span class="material-symbols-rounded nav-icon" aria-hidden="true">person</span>Update profile</button>
+      <button class="nav-link" data-dialog="password-dialog"><span class="material-symbols-rounded nav-icon" aria-hidden="true">lock</span>Update password</button>
+    </aside>
+    <main class="main">
+      <div id="registry-panel" class="view-panel">
+        <div class="page-head"><div><p class="eyebrow">DOCUMENT CONTROL</p><h1>Document registry</h1><p class="page-description">Register documents and follow their movement, ownership, and current status.</p></div></div>
+        <div class="stats" aria-label="Registry counts by status">
+          <div class="stat-card"><span class="stat-label">Received</span><span class="stat-subtitle">For Initial Action</span><strong class="stat-value" id="stat-received">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Forwarded to Concerned Office</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-forwarded">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Returned to Originating Office</span><span class="stat-subtitle">for Correction</span><strong class="stat-value" id="stat-returned-origin">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Received by Concerned Office</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-received-concerned">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Returned Corrected</span><span class="stat-subtitle">/ Resubmitted</span><strong class="stat-value" id="stat-resubmitted">0</strong></div>
+          <div class="stat-card"><span class="stat-label">For Further Action</span><span class="stat-subtitle">/ Follow-up</span><strong class="stat-value" id="stat-follow-up">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Completed</span><span class="stat-subtitle">/ Closed</span><strong class="stat-value" id="stat-completed">0</strong></div>
+          <div class="stat-card"><span class="stat-label">Pending</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-pending">0</strong></div>
+        </div>
+        <section class="panel">
+          <div class="panel-head"><div class="panel-title-group"><h2>All registry entries</h2><span id="registry-feedback" class="feedback" role="status"></span></div><div class="action-buttons"><button class="secondary" id="reload-registry-button" type="button"><span class="material-symbols-rounded button-icon" aria-hidden="true">refresh</span>Reload table</button><button class="primary" id="add-record-button" type="button"><span class="material-symbols-rounded button-icon" aria-hidden="true">add</span>Add new entry</button></div></div>
+          <div class="table-wrap" id="registry-table-wrap" aria-busy="false"><table id="registry-table" class="display"><thead><tr><th>Date Received</th><th>Time Received</th><th>Category</th><th>From / Originating Office</th><th>Subject / Description</th><th>Control No.</th><th>Receiving Office</th><th>Received By</th><th>Current Status</th><th>Action</th></tr></thead><tbody></tbody></table></div>
+        </section>
+      </div>
+
+    </main>
+  </div>
+
+  <dialog id="profile-dialog" aria-labelledby="profile-dialog-title">
+    <div class="dialog-head"><h2 id="profile-dialog-title">Update profile</h2><button type="button" class="dialog-close" data-close-dialog="profile-dialog" aria-label="Close"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></div>
+    <div class="dialog-body">
+        <p class="form-note">You can update your basic profile information, rank, and office. Email, role, and account status are managed by an administrator.</p>
+        <form id="profile-form">
+          <div class="form-grid">
+            <div class="field"><label for="profile-firstname">First name</label><input id="profile-firstname" maxlength="80" required></div>
+            <div class="field"><label for="profile-middlename">Middle name</label><input id="profile-middlename" maxlength="80"></div>
+            <div class="field"><label for="profile-lastname">Last name</label><input id="profile-lastname" maxlength="80" required></div>
+            <div class="field"><label for="profile-qualifier">Qualifier</label><input id="profile-qualifier" maxlength="30" placeholder="Jr., Sr., III"></div>
+            <div class="field"><label for="profile-rank">Rank</label><select id="profile-rank" required disabled><option value="">Loading ranks…</option></select></div>
+            <div class="field"><label for="profile-designation">Designation</label><input id="profile-designation" maxlength="120" required></div>
+            <div class="field"><label for="profile-mobile">Mobile number</label><input id="profile-mobile" type="tel" autocomplete="tel" maxlength="30"></div>
+            <div class="field"><label for="profile-office">Office</label><select id="profile-office" required disabled><option value="">Loading offices…</option></select></div>
+          </div>
+          <p id="profile-feedback" class="feedback" role="status"></p>
+        </form>
+    </div>
+    <div class="dialog-footer"><button class="primary" type="submit" form="profile-form">Save profile</button></div>
+  </dialog>
+
+  <dialog id="password-dialog" aria-labelledby="password-dialog-title">
+    <div class="dialog-head"><h2 id="password-dialog-title">Update password</h2><button type="button" class="dialog-close" data-close-dialog="password-dialog" aria-label="Close"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></div>
+    <div class="dialog-body">
+        <p class="form-note">Choose a new password with at least 12 characters. You’ll need to sign in again after changing it.</p>
+        <form id="password-form">
+          <div class="form-grid">
+            <div class="field full"><label for="current-password">Current password</label><div class="password-input-wrap"><input id="current-password" type="password" autocomplete="current-password" required><button class="password-toggle" type="button" data-toggle-password="current-password" aria-label="Show current password" title="Show password"><span class="material-symbols-rounded" aria-hidden="true">visibility</span></button></div></div>
+            <div class="field"><label for="new-password">New password</label><div class="password-input-wrap"><input id="new-password" type="password" autocomplete="new-password" minlength="12" maxlength="1024" aria-describedby="password-strength-label" required><button class="password-toggle" type="button" data-toggle-password="new-password" aria-label="Show new password" title="Show password"><span class="material-symbols-rounded" aria-hidden="true">visibility</span></button></div></div>
+            <div class="field"><label for="confirm-password">Confirm new password</label><div class="password-input-wrap"><input id="confirm-password" type="password" autocomplete="new-password" minlength="12" maxlength="1024" required><button class="password-toggle" type="button" data-toggle-password="confirm-password" aria-label="Show confirm password" title="Show password"><span class="material-symbols-rounded" aria-hidden="true">visibility</span></button></div></div>
+            <div class="field full"><div id="password-strength" class="password-strength" data-strength="empty"><span id="password-strength-label" class="strength-label" aria-live="polite">Strong = 16+ characters with uppercase, lowercase, a number, and a symbol. Use at least 12 characters.</span><div class="strength-meter" role="img" aria-label="Password strength: empty"><span class="strength-segment"></span><span class="strength-segment"></span><span class="strength-segment"></span></div></div></div>
+          </div>
+          <p id="password-feedback" class="feedback" role="status"></p>
+        </form>
+    </div>
+    <div class="dialog-footer"><button class="primary" type="submit" form="password-form">Update password</button></div>
+  </dialog>
+
+  <dialog id="record-dialog">
+    <div class="dialog-head"><h2 id="record-dialog-title">Add registry entry</h2><button type="button" class="dialog-close" id="close-record-dialog" aria-label="Close"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></div>
+    <div class="dialog-body">
+      <form id="record-form">
+        <input type="hidden" id="record-id">
+        <div class="form-grid">
+          <div class="field"><label for="record-control">Control number</label><input id="record-control" list="control-number-suggestions" maxlength="100" autocomplete="off" required><datalist id="control-number-suggestions"></datalist></div>
+          <div class="field"><label for="record-category">Category</label><select id="record-category" maxlength="100" required><option selected value="">Select category</option><option>RUSH</option><option>PRIORITY</option><option>ROUTINARY</option></select></div>
+          <div class="field full"><label for="record-subject">Subject / description</label><textarea id="record-subject" rows=3 maxlength="1000" required></textarea></div>
+          <div class="field"><label for="record-date">Date received/released</label><input id="record-date" type="date" required></div>
+          <div class="field"><label for="record-time">Time received/released</label><input id="record-time" type="time" required></div>
+          <div class="field"><label for="record-status">Current status</label><select id="record-status" required><option selected value="">Select status</option><option>Received</option><option>Forwarded to Concerned Office</option><option>Returned to Originating Office for Correction</option><option>Received by Concerned Office</option><option>Returned Corrected / Resubmitted</option><option>For Further Action / Follow-up</option><option>Completed / Closed</option><option>Pending</option></select></div>
+          <div class="field"><label for="record-receivedby">Received by</label><input id="record-receivedby" maxlength="160" required></div>
+          <div class="field"><label for="record-origin">From / originating office</label><select id="record-origin" required disabled><option value="">Loading offices…</option></select></div>
+          <div class="field"><label for="record-receiving">Receiving office</label><select id="record-receiving" required disabled><option value="">Loading offices…</option></select></div>
+          <div class="field full"><label for="record-remarks">Remarks/Notes</label><textarea id="record-remarks" maxlength="1000"></textarea></div>
+          
+          
+        </div>
+        <p id="record-feedback" class="feedback" role="status"></p>
+      </form>
+    </div>
+    <div class="dialog-footer"><button class="primary" type="submit" id="save-record-button" form="record-form">Save entry</button>&nbsp;<button class="secondary" type="button" id="cancel-record-button">Cancel</button></div>
+  </dialog>
+  <dialog id="record-details-dialog" class="record-details-dialog" aria-labelledby="record-details-title">
+    <div class="dialog-head"><h2 id="record-details-title">Document details</h2><button type="button" class="dialog-close" data-close-details aria-label="Close"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></div>
+    <div class="dialog-body">
+      <section class="record-detail-hero" aria-label="Document summary">
+        <p class="eyebrow"><span id="details-control"></span></p><h2 id="details-subject">—</h2>
+        <div class="record-detail-badges"><span id="details-category" class="category-badge"></span></div>
+        <!-- <p id="details-description" class="record-detail-description"></p>
+        <span id="details-status" class="status-badge"></span> -->
+      </section>
+      <br/>
+      <section aria-labelledby="record-timeline-title"><h3 id="record-timeline-title" class="record-timeline-heading">Document timeline</h3><div id="record-timeline" class="record-timeline"></div></section>
+    </div>
+    <div class="dialog-footer"><button class="secondary" type="button" data-close-details>Close</button></div>
+  </dialog>
+  <dialog id="delete-confirm-dialog" class="delete-confirm-dialog" aria-labelledby="delete-confirm-title" aria-describedby="delete-confirm-copy">
+    <div class="dialog-head"><h2 id="delete-confirm-title">Delete registry entry?</h2><button type="button" class="dialog-close" id="close-delete-confirm" aria-label="Close"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></div>
+    <div class="dialog-body">
+      <p class="delete-confirm-copy" id="delete-confirm-copy">Please confirm that you want to delete this registry entry.</p>
+      <strong class="delete-confirm-summary" id="delete-confirm-summary"></strong>
+      <p id="delete-feedback" class="feedback" role="status" aria-live="polite"></p>
+    </div>
+    <div class="dialog-footer delete-confirm-footer"><button class="secondary" type="button" id="cancel-delete-entry">Cancel</button><button class="danger" type="button" id="confirm-delete-entry"><span class="material-symbols-rounded button-icon" aria-hidden="true">delete</span>Delete entry</button></div>
+  </dialog>
+  <div id="access-denied" class="access-denied hidden"><div class="access-denied-card"><h1>Session expired</h1><p>Your session is no longer valid. Please sign in again.</p><button class="primary" id="return-login" type="button">Return to login</button></div></div>
+  <script src="https://cdn.datatables.net/3.1.6/js/dataTables.js"></script>
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbx1hrl_2lj7VcbcUJ5w42u9xmp8KArTs7_p0BO65AJ39tZSYAKvD0raufinfWChZUoi/exec';
+    const token = sessionStorage.getItem('auth_token') || '';
+    const fingerprint = sessionStorage.getItem('auth_fingerprint') || '';
+    const IDLE_TIMEOUT_MS = 3 * 60 * 1000;
+    let currentUser = null;
+    let rankOptions = [];
+    let officeOptions = [];
+    let profileOptionsLoaded = false;
+    let registryRecords = [];
+    let table = null;
+    let recordMode = 'create';
+    let recordSuccessCloseTimer = null;
+    let pendingDeleteEntry = null;
+    let deleteInProgress = false;
+    let idleTimer = null;
+    let isLoggingOut = false;
+
+    function encodeBase64(value) {
+      const bytes = new TextEncoder().encode(String(value ?? ''));
+      let binary = '';
+      bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
+      return btoa(binary);
+    }
+    async function api(action, fields = {}) {
+      const payload = Object.fromEntries(Object.entries({ action, token, fingerprint, ...fields }).map(([key, value]) => [key, encodeBase64(value)]));
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        redirect: 'follow',
+      });
+      return response.json();
+    }
+    function clearSession() {
+      sessionStorage.removeItem('auth_token'); sessionStorage.removeItem('auth_fingerprint');
+      sessionStorage.removeItem('user_email'); sessionStorage.removeItem('user_name');
+      sessionStorage.removeItem('user_designation'); sessionStorage.removeItem('user_id');
+      ['user_firstname','user_middlename','user_lastname','user_qualifier','user_rank','user_office','user_number']
+        .forEach((key)=>sessionStorage.removeItem(key));
+    }
+    function cacheUserSession(user) {
+      const values={
+        user_id:user.id||user.userId||'',
+        user_email:user.email||'',
+        user_name:user.name||'',
+        user_firstname:user.firstName||'',
+        user_middlename:user.middleName||'',
+        user_lastname:user.lastName||'',
+        user_qualifier:user.qualifier||'',
+        user_designation:user.designation||'',
+        user_rank:user.rank||'',
+        user_office:user.office||'',
+        user_number:user.number||user.mobileNumber||user.mobile||'',
+      };
+      Object.entries(values).forEach(([key,value])=>sessionStorage.setItem(key,String(value)));
+    }
+    function goToLogin() { clearSession(); window.location.assign('index.html'); }
+    async function logoutAndRedirect() {
+      if (isLoggingOut) return;
+      isLoggingOut = true;
+      clearTimeout(idleTimer);
+      try { await api('logout'); } catch (error) { console.error('Could not invalidate the server session:', error); }
+      goToLogin();
+    }
+    function resetIdleTimer() {
+      if (!currentUser || isLoggingOut) return;
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(logoutAndRedirect, IDLE_TIMEOUT_MS);
+    }
+    function startIdleTimeout() {
+      ['pointerdown','pointermove','keydown','wheel','touchstart'].forEach((eventName)=>{
+        document.addEventListener(eventName,resetIdleTimer,{passive:true});
+      });
+      resetIdleTimer();
+    }
+    function showFeedback(id, text, success = false) {
+      const box = document.getElementById(id); box.textContent = text;
+      box.classList.toggle('success', success); box.classList.add('show');
+    }
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    }
+    function displayDate(value) {
+      const text = String(value || '');
+      return text.includes('T') ? text.slice(0,10) : text;
+    }
+    function timeInputValue(value) {
+      const text=String(value||'').trim();
+      if(!text)return '';
+      const isoMatch=text.match(/T(\d{2}):(\d{2})/);
+      if(isoMatch)return `${isoMatch[1]}:${isoMatch[2]}`;
+      const match=text.match(/^(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?\s*(AM|PM)?$/i);
+      if(!match)return '';
+      let hours=Number(match[1]);
+      const minutes=Number(match[2]);
+      const meridiem=String(match[3]||'').toUpperCase();
+      if(minutes>59||hours> (meridiem?12:23)||hours< (meridiem?1:0))return '';
+      if(meridiem==='AM'&&hours===12)hours=0;
+      if(meridiem==='PM'&&hours!==12)hours+=12;
+      return `${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}`;
+    }
+    function displayTime(value) {
+      const normalized=timeInputValue(value);
+      if(!normalized)return String(value||'');
+      const [hourText,minuteText]=normalized.split(':');
+      const hour=Number(hourText);
+      const suffix=hour>=12?'PM':'AM';
+      return `${String(hour%12||12).padStart(2,'0')}:${minuteText} ${suffix}`;
+    }
+    function officeDisplayName(value) {
+      const raw=String(value||'').trim();
+      const office=officeOptions.find((item)=>String(item.id||'').trim()===raw||String(item.name||'').trim().toLowerCase()===raw.toLowerCase());
+      return office?String(office.name||raw):raw;
+    }
+    function registryRecordTimestamp(record) {
+      const date=displayDate(record.datereceived||'').trim();
+      const time=timeInputValue(record.timereceived)||'00:00';
+      let match=date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if(match)return new Date(Number(match[1]),Number(match[2])-1,Number(match[3]),Number(time.slice(0,2)),Number(time.slice(3,5))).getTime();
+      const parsed=Date.parse(date);
+      return Number.isNaN(parsed)?0:parsed;
+    }
+    function detailText(id,value,fallback='—') { document.getElementById(id).textContent=String(value||'').trim()||fallback; }
+    function appendTimelineMeta(container,label,value) {
+      const item=document.createElement('p'); item.className='timeline-detail-line';
+      const strong=document.createElement('strong'); strong.textContent=`${label}: `;
+      item.append(strong,document.createTextNode(String(value||'—'))); container.appendChild(item);
+    }
+    function openRecordDetails(record) {
+      const controlNo=String(record.controlno||'').trim();
+      const controlKey=controlNo.toLocaleLowerCase();
+      const related=controlKey?registryRecords.filter((item)=>String(item.controlno||'').trim().toLocaleLowerCase()===controlKey):[];
+      const events=(related.length?related:[record]).map((item,index)=>({item,index,time:registryRecordTimestamp(item)})).sort((a,b)=>a.time-b.time||a.index-b.index).map(({item})=>item);
+      const latest=events[events.length-1]||record;
+      detailText('details-subject',latest.subjectdescription,'Untitled document');
+      detailText('details-control',controlNo,'No control number');
+      detailText('details-category',latest.category,'Uncategorized');
+      const category=document.getElementById('details-category');
+      const categoryKey=String(latest.category||'').trim().toLowerCase();
+      category.className=`category-badge ${categoryKey==='rush'?'category-rush':categoryKey==='priority'?'category-priority':categoryKey==='routinary'?'category-routinary':''}`;
+      // detailText('details-status',latest.currentstatus,'Status unavailable');
+      // detailText('details-description',latest.subjectdescription,'');
+
+      const timeline=document.getElementById('record-timeline'); timeline.replaceChildren();
+      if(!events.length) {
+        const empty=document.createElement('div'); empty.className='timeline-empty'; empty.textContent='No history is available for this document yet.'; timeline.appendChild(empty);
+      } else events.forEach((item)=>{
+        const entry=document.createElement('article'); entry.className='timeline-entry';
+        const dateRail=document.createElement('div'); dateRail.className='timeline-date';
+        const date=document.createElement('strong'); date.textContent=displayDate(item.datereceived)||'Date unavailable';
+        const time=document.createElement('span'); time.textContent=displayTime(item.timereceived)||'Time unavailable';
+        dateRail.append(date,time);
+        const card=document.createElement('div'); card.className='timeline-card';
+        const heading=document.createElement('h4'); heading.textContent=String(item.currentstatus||'Status unavailable'); card.appendChild(heading);
+        const meta=document.createElement('div'); meta.className='timeline-details';
+        appendTimelineMeta(meta,'Received by',item.receivedby);
+        const status=String(item.currentstatus||'').trim().toLowerCase();
+        const originatingStatuses=['received','returned corrected / resubmitted','for further action / follow-up','completed / closed','pending'];
+        const officeLabel=originatingStatuses.includes(status)?'Originating Office':'Receiving Office';
+        const officeValue=officeLabel==='Originating Office'
+          ?officeDisplayName(item.fromoriginatingoffice||item.originatingoffice)
+          :officeDisplayName(item.receivingoffice);
+        appendTimelineMeta(meta,officeLabel,officeValue);
+        appendTimelineMeta(meta,'Action Taken / Remarks',item.actiontakenremarks||item.remarksnotes);
+        appendTimelineMeta(meta,'Created Email By',item.createdbyemail||item.createdby);
+        card.appendChild(meta);
+        entry.append(dateRail,card); timeline.appendChild(entry);
+      });
+      document.getElementById('record-details-dialog').showModal();
+    }
+    document.querySelectorAll('[data-close-details]').forEach((button)=>button.addEventListener('click',()=>document.getElementById('record-details-dialog').close()));
+    function resetRegistryReloadButton() {
+      const button=document.getElementById('reload-registry-button');
+      if(!button)return;
+      button.disabled=false;
+      button.innerHTML='<span class="material-symbols-rounded button-icon" aria-hidden="true">refresh</span>Reload table';
+    }
+    function renderRegistry(records) {
+      registryRecords=Array.isArray(records)?records:[];
+      updateControlNumberSuggestions();
+      const data = registryRecords.map((record) => ({
+        id: record.id || record.registryid || '',
+        date: displayDate(record.datereceived), time: record.timereceived || '', category: record.category || '',
+        origin: officeDisplayName(record.fromoriginatingoffice || record.originatingoffice || ''), subject: record.subjectdescription || '',
+        control: record.controlno || '', receiving: officeDisplayName(record.receivingoffice || ''), receivedBy: record.receivedby || '',
+        status: record.currentstatus || '',
+      }));
+      if (table) { table.clear().rows.add(data).draw(); }
+      else {
+        table = new DataTable('#registry-table', {
+          data,
+          pageLength:10,
+          lengthMenu:[10,25,50,100],
+          order:[[0,'desc']],
+          columns:[
+            {data:'date'},{data:'time'},
+            {data:'category',render:(value,type)=>{
+              if(type!=='display')return value;
+              const category=String(value||'').trim();
+              const key=category.toLowerCase();
+              const colorClass=key==='rush'?'category-rush':(key==='priority'?'category-priority':(key==='routinary'?'category-routinary':''));
+              return `<span class="category-badge ${colorClass}">${escapeHtml(category)}</span>`;
+            }},
+            {data:'origin'},{data:'subject'},{data:'control'},{data:'receiving'},{data:'receivedBy'},
+            {data:'status',render:(value)=>`<span class="status-badge">${escapeHtml(value)}</span>`},
+            {data:null,orderable:false,searchable:false,render:(_v,_t,row)=>`<div class="row-actions"><button class="row-action" data-action="view" data-id="${escapeHtml(row.id)}"><span class="material-symbols-rounded button-icon" aria-hidden="true">visibility</span>View</button><button class="row-action" data-action="edit" data-id="${escapeHtml(row.id)}"><span class="material-symbols-rounded button-icon" aria-hidden="true">edit</span>Edit</button><button class="row-action delete" data-action="delete" data-id="${escapeHtml(row.id)}"><span class="material-symbols-rounded button-icon" aria-hidden="true">delete</span>Delete</button></div>`},
+          ],
+        });
+      }
+      const statusCounts = new Map();
+      data.forEach((record)=>{
+        const status = record.status.trim().toLowerCase();
+        statusCounts.set(status,(statusCounts.get(status)||0)+1);
+      });
+      const statusCards = [
+        ['stat-received','Received'],
+        ['stat-forwarded','Forwarded to Concerned Office'],
+        ['stat-returned-origin','Returned to Originating Office for Correction'],
+        ['stat-received-concerned','Received by Concerned Office'],
+        ['stat-resubmitted','Returned Corrected / Resubmitted'],
+        ['stat-follow-up','For Further Action / Follow-up'],
+        ['stat-completed','Completed / Closed'],
+        ['stat-pending','Pending'],
+      ];
+      statusCards.forEach(([id,status])=>{
+        document.getElementById(id).textContent = statusCounts.get(status.toLowerCase())||0;
+      });
+      resetRegistryReloadButton();
+    }
+    function fillProfile(user) {
+      document.getElementById('user-chip').textContent = user.email;
+      const fullName = String(user.name || [user.firstName, user.middleName, user.lastName, user.qualifier].filter(Boolean).join(' ')).trim();
+      const role = String(user.roleName || user.role || user.userRole || 'User').trim();
+      document.getElementById('sidebar-profile-label').textContent = `${role || 'User'} Profile`.toLocaleUpperCase();
+      document.getElementById('sidebar-profile-name').textContent = (fullName || user.email || 'User').toLocaleUpperCase();
+      document.getElementById('sidebar-profile-designation').textContent = user.designation || '';
+      // document.getElementById('sidebar-profile-role').textContent = role.toLocaleUpperCase();
+      document.getElementById('profile-firstname').value = user.firstName || '';
+      document.getElementById('profile-middlename').value = user.middleName || '';
+      document.getElementById('profile-lastname').value = user.lastName || '';
+      document.getElementById('profile-qualifier').value = user.qualifier || '';
+      document.getElementById('profile-designation').value = user.designation || '';
+      document.getElementById('profile-mobile').value = user.number || '';
+      if (profileOptionsLoaded) {
+        setProfileSelect('profile-rank',rankOptions,'Select rank',user.rank);
+        setProfileSelect('profile-office',officeOptions,'Select office',user.office);
+      }
+    }
+    function updateControlNumberSuggestions() {
+      const suggestions=document.getElementById('control-number-suggestions');
+      const seen=new Set();
+      const options=[];
+      registryRecords.forEach((record)=>{
+        const controlNo=String(record.controlno||'').trim();
+        const key=controlNo.toLocaleLowerCase();
+        if(!controlNo||seen.has(key))return;
+        seen.add(key);
+        options.push(new Option(controlNo,controlNo));
+      });
+      suggestions.replaceChildren(...options);
+    }
+    function setProfileSelect(selectId,items,placeholder,selectedValue='') {
+      const select=document.getElementById(selectId);
+      select.replaceChildren(new Option(placeholder,''));
+      (items||[]).forEach((item)=>select.add(new Option(item.name,item.id)));
+      select.disabled=!items||items.length===0;
+      const selected=String(selectedValue||'');
+      const match=(items||[]).find((item)=>String(item.id)===selected||String(item.name)===selected);
+      select.value=match?String(match.id):selected;
+    }
+    function getSessionUserName() {
+      return String(currentUser?.name || sessionStorage.getItem('user_name') || '').trim();
+    }
+    function shouldDefaultReceivedBy(status) {
+      const key=String(status||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+      return new Set([
+        'received',
+        'returnedcorrectedresubmitted',
+        'forfurtheractionfollowup',
+        'complete',
+        'completed',
+        'closed',
+        'completedclosed',
+        'pending',
+      ]).has(key);
+    }
+    function getSrsOfficeValue() {
+      const srs=officeOptions.find((item)=>String(item.id||'').trim().toLowerCase()==='srs'||String(item.name||'').trim().toLowerCase()==='srs');
+      return srs?String(srs.id):'';
+    }
+    async function loadProfileOptions() {
+      try {
+        const result=await api('dropdowns');
+        if(!result.success)throw new Error(result.message||'Could not load profile options.');
+        rankOptions=Array.isArray(result.ranks)?result.ranks:[];
+        officeOptions=Array.isArray(result.offices)?result.offices:[];
+        profileOptionsLoaded=true;
+        renderRegistry(registryRecords);
+        const originSelect=document.getElementById('record-origin');
+        const statusValue=document.getElementById('record-status').value;
+        const hasStatus=Boolean(statusValue);
+        const originDefault=!hasStatus?'':(shouldDefaultReceivedBy(statusValue)?'':getSrsOfficeValue());
+        setProfileSelect('record-origin',officeOptions,'Select originating office',originSelect.value||originDefault);
+        const receivingSelect=document.getElementById('record-receiving');
+        const receivingDefault=hasStatus&&shouldDefaultReceivedBy(statusValue)?getSrsOfficeValue():'';
+        setProfileSelect('record-receiving',officeOptions,'Select receiving office',receivingSelect.value||receivingDefault);
+        originSelect.disabled=!hasStatus||!officeOptions.length;
+        receivingSelect.disabled=!hasStatus||!officeOptions.length;
+        fillProfile(currentUser);
+      } catch(error) {
+        console.error('Could not load profile dropdowns:',error);
+        setProfileSelect('profile-rank',[],'Could not load ranks');
+        setProfileSelect('profile-office',[],'Could not load offices');
+        setProfileSelect('record-origin',[],'Could not load offices');
+        setProfileSelect('record-receiving',[],'Could not load offices');
+      }
+    }
+    async function refreshRegistry() {
+      const tableWrap=document.getElementById('registry-table-wrap');
+      const feedback=document.getElementById('registry-feedback');
+      const tbody=document.querySelector('#registry-table tbody');
+      const previousRecords=registryRecords.slice();
+      const loadingRow=document.createElement('tr');
+      loadingRow.className='table-loading-row';
+      const loadingCell=document.createElement('td');
+      loadingCell.className='table-loading-cell';
+      loadingCell.colSpan=document.querySelectorAll('#registry-table thead th').length;
+      loadingCell.setAttribute('role','status');
+      loadingCell.setAttribute('aria-live','polite');
+      loadingCell.innerHTML='<div class="table-loading-content"><span>Please wait ...</span><span class="registry-loader" aria-hidden="true"></span></div>';
+      loadingRow.appendChild(loadingCell);
+      tbody.replaceChildren(loadingRow);
+      tableWrap.setAttribute('aria-busy','true');
+      let rendered=false;
+      try {
+        const result = await api('registryList');
+        if (!result.success) {
+          showFeedback('registry-feedback', result.message || 'Could not load registry entries.');
+          return false;
+        }
+        feedback.classList.remove('show','success');
+        feedback.textContent='';
+        renderRegistry(result.records || []);
+        rendered=true;
+        return true;
+      } catch(error) {
+        console.error('Registry refresh failed:',error);
+        showFeedback('registry-feedback','Could not load registry entries. Check your connection and try again.');
+        return false;
+      } finally {
+        if(!rendered)renderRegistry(previousRecords);
+        tableWrap.setAttribute('aria-busy','false');
+      }
+    }
+    async function boot() {
+      if (!token || !fingerprint) {
+        goToLogin();
+        return;
+      }
+
+      try {
+        const result = await api('session');
+        if (!result.success || !result.user) {
+          goToLogin();
+          return;
+        }
+
+        currentUser = result.user;
+        cacheUserSession(currentUser);
+        fillProfile(currentUser);
+        renderRegistry(result.records || []);
+        document.getElementById('logout-button').disabled = false;
+        document.getElementById('loading-view').classList.add('hidden');
+        document.getElementById('app-layout').classList.remove('hidden');
+        startIdleTimeout();
+        loadProfileOptions();        
+      } catch (error) {
+        console.error('Session verification failed:', error);
+        document.getElementById('loading-view').classList.add('hidden');
+        document.querySelector('#access-denied h1').textContent = 'Unable to verify session';
+        document.querySelector('#access-denied p').textContent = 'The session could not be checked. Check your connection and sign in again.';
+        document.getElementById('access-denied').classList.remove('hidden');
+      }
+    }
+    function switchPanel(panelId) {
+      document.querySelectorAll('.view-panel').forEach((panel)=>panel.classList.toggle('hidden',panel.id!==panelId));
+      document.querySelectorAll('.nav-link').forEach((link)=>link.classList.toggle('active',link.dataset.panel===panelId));
+    }
+    document.querySelectorAll('.nav-link').forEach((button)=>button.addEventListener('click',()=>{
+      if (button.dataset.dialog) {
+        document.querySelectorAll('.nav-link').forEach((link)=>link.classList.toggle('active',link===button));
+        document.getElementById(button.dataset.dialog).showModal();
+        return;
+      }
+      switchPanel(button.dataset.panel);
+    }));
+    document.querySelectorAll('[data-close-dialog]').forEach((button)=>button.addEventListener('click',()=>{
+      document.getElementById(button.dataset.closeDialog).close();
+      document.querySelectorAll('.nav-link').forEach((link)=>link.classList.toggle('active',Boolean(link.dataset.panel==='registry-panel')));
+    }));
+    document.querySelectorAll('#profile-dialog,#password-dialog').forEach((dialog)=>dialog.addEventListener('close',()=>{
+      const feedbackId=dialog.id==='profile-dialog'?'profile-feedback':'password-feedback';
+      const feedback=document.getElementById(feedbackId);
+      feedback.classList.remove('show','success');
+      feedback.textContent='';
+      document.querySelectorAll('.nav-link').forEach((link)=>link.classList.toggle('active',Boolean(link.dataset.panel==='registry-panel')));
+    }));
+
+    function openRecord(mode, record = {}) {
+      recordMode = mode;
+      if(recordSuccessCloseTimer!==null){window.clearTimeout(recordSuccessCloseTimer);recordSuccessCloseTimer=null;}
+      const dialog = document.getElementById('record-dialog');
+      const form = document.getElementById('record-form');
+      form.reset();
+      const now = new Date();
+      const localDate = [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+      const localTime = [String(now.getHours()).padStart(2,'0'),String(now.getMinutes()).padStart(2,'0')].join(':');
+      document.getElementById('record-id').value = record.id || '';
+      document.getElementById('record-date').value = record.date || (mode === 'create' ? localDate : '');
+      document.getElementById('record-time').value = timeInputValue(record.time) || (mode === 'create' ? localTime : '');
+      document.getElementById('record-category').value = record.category || '';
+      document.getElementById('record-control').value = record.control || '';
+      document.getElementById('record-subject').value = record.subject || '';
+      document.getElementById('record-status').value = record.status || '';
+      const status=document.getElementById('record-status');
+      const hasStatus=Boolean(status.value);
+      const originDefault=!hasStatus?'':(shouldDefaultReceivedBy(status.value)?'':getSrsOfficeValue());
+      setProfileSelect('record-origin',officeOptions,'Select originating office',hasStatus?(record.origin||originDefault):'');
+      const receivingDefault=hasStatus&&shouldDefaultReceivedBy(status.value)?getSrsOfficeValue():'';
+      setProfileSelect('record-receiving',officeOptions,'Select receiving office',hasStatus?(record.receiving||receivingDefault):'');
+      document.getElementById('record-origin').disabled=!hasStatus||!officeOptions.length;
+      document.getElementById('record-receiving').disabled=!hasStatus||!officeOptions.length;
+      const receivedBy=document.getElementById('record-receivedby');
+      receivedBy.value=record.receivedBy || '';
+      const readOnly = mode === 'view';
+      form.querySelectorAll('input:not([type=hidden]),textarea,select').forEach((field)=>field.disabled=readOnly);
+      document.getElementById('record-origin').disabled=readOnly||!hasStatus||!officeOptions.length;
+      document.getElementById('record-receiving').disabled=readOnly||!hasStatus||!officeOptions.length;
+      const saveButton=document.getElementById('save-record-button');
+      saveButton.classList.toggle('hidden',readOnly);
+      saveButton.disabled=readOnly;
+      saveButton.innerHTML='Save entry';
+      document.getElementById('cancel-record-button').textContent = readOnly ? 'Close' : 'Cancel';
+      document.getElementById('record-dialog-title').textContent = mode === 'create' ? 'Add entry' : (readOnly ? 'View registry entry' : 'Edit registry entry');
+      const recordFeedback=document.getElementById('record-feedback');
+      recordFeedback.classList.remove('show','success');
+      recordFeedback.textContent='';
+      dialog.showModal();
+    }
+    document.getElementById('add-record-button').addEventListener('click',()=>openRecord('create'));
+    document.getElementById('record-control').addEventListener('change',(event)=>{
+      if(recordMode!=='create')return;
+      const controlNo=String(event.currentTarget.value||'').trim().toLocaleLowerCase();
+      if(!controlNo)return;
+      const matches=registryRecords.filter((record)=>String(record.controlno||'').trim().toLocaleLowerCase()===controlNo);
+      const previous=matches[matches.length-1];
+      if(!previous)return;
+
+      const now=new Date();
+      document.getElementById('record-date').value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+      document.getElementById('record-time').value=[String(now.getHours()).padStart(2,'0'),String(now.getMinutes()).padStart(2,'0')].join(':');
+      const category=document.getElementById('record-category');
+      const categoryValue=String(previous.category||'').trim();
+      const categoryOption=Array.from(category.options).find((option)=>option.value.toLocaleLowerCase()===categoryValue.toLocaleLowerCase());
+      if(categoryOption)category.value=categoryOption.value;
+      document.getElementById('record-subject').value=previous.subjectdescription||'';
+    });
+    document.getElementById('record-status').addEventListener('change',(event)=>{
+      const receiving=document.getElementById('record-receiving');
+      const srsValue=getSrsOfficeValue();
+      const origin=document.getElementById('record-origin');
+      if(!event.currentTarget.value){
+        origin.value='';
+        receiving.value='';
+        origin.disabled=true;
+        receiving.disabled=true;
+        return;
+      }
+      origin.disabled=!officeOptions.length;
+      receiving.disabled=!officeOptions.length;
+      if(shouldDefaultReceivedBy(event.currentTarget.value)) {
+        if(!receiving.value&&srsValue) receiving.value=srsValue;
+      } else if(srsValue&&receiving.value===srsValue) {
+        receiving.value='';
+      }
+      if(shouldDefaultReceivedBy(event.currentTarget.value)) {
+        if(srsValue&&origin.value===srsValue) origin.value='';
+      } else if(!origin.value&&srsValue) {
+        origin.value=srsValue;
+      }
+    });
+    document.getElementById('close-record-dialog').addEventListener('click',()=>document.getElementById('record-dialog').close());
+    document.getElementById('cancel-record-button').addEventListener('click',()=>document.getElementById('record-dialog').close());
+    document.getElementById('record-dialog').addEventListener('close',()=>{
+      if(recordSuccessCloseTimer!==null){window.clearTimeout(recordSuccessCloseTimer);recordSuccessCloseTimer=null;}
+    });
+    document.getElementById('reload-registry-button').addEventListener('click',async(event)=>{
+      const button=event.currentTarget;
+      button.disabled=true;
+      button.innerHTML='<span class="material-symbols-rounded button-icon spin" aria-hidden="true">progress_activity</span>Reloading…';
+      try {
+        await refreshRegistry();
+      } catch(error) {
+        console.error('Registry reload failed:',error);
+        showFeedback('registry-feedback','Could not reload registry entries. Check your connection and try again.');
+      } finally {
+        button.disabled=false;
+        button.innerHTML='<span class="material-symbols-rounded button-icon" aria-hidden="true">refresh</span>Reload table';
+      }
+    });
+    document.getElementById('registry-table').addEventListener('click',async(event)=>{
+      const button=event.target.closest('button[data-action]'); if(!button||!table)return;
+      const row=table.row(button.closest('tr')).data(); if(!row)return;
+      if(button.dataset.action==='view'){
+        const record=registryRecords.find((item)=>String(item.id||item.registryid||'')===String(row.id))||row;
+        openRecordDetails(record);return;
+      }
+      if(button.dataset.action==='edit'){openRecord('edit',row);return;}
+      if(button.dataset.action==='delete'){
+        pendingDeleteEntry=row;
+        const description=[row.control,row.subject].filter(Boolean).join(' — ');
+        document.getElementById('delete-confirm-summary').textContent=description||`Registry entry ${row.id||''}`;
+        const feedback=document.getElementById('delete-feedback');
+        feedback.textContent='';
+        feedback.classList.remove('show','success');
+        document.getElementById('delete-confirm-dialog').showModal();
+        return;
+      }
+    });
+    document.getElementById('close-delete-confirm').addEventListener('click',()=>document.getElementById('delete-confirm-dialog').close());
+    document.getElementById('cancel-delete-entry').addEventListener('click',()=>document.getElementById('delete-confirm-dialog').close());
+    document.getElementById('delete-confirm-dialog').addEventListener('close',()=>{
+      if(!deleteInProgress) pendingDeleteEntry=null;
+    });
+    document.getElementById('confirm-delete-entry').addEventListener('click',async()=>{
+      if(!pendingDeleteEntry||deleteInProgress)return;
+      deleteInProgress=true;
+      const confirmButton=document.getElementById('confirm-delete-entry');
+      confirmButton.disabled=true;
+      confirmButton.innerHTML='<span class="material-symbols-rounded button-icon spin" aria-hidden="true">progress_activity</span>Deleting…';
+      let deleteSucceeded=false;
+      try {
+        const result=await api('registryDelete',{id:pendingDeleteEntry.id});
+        if(!result.success)showFeedback('delete-feedback',result.message||'Delete failed.');
+        if(result.success){
+          deleteSucceeded=true;
+          showFeedback('delete-feedback',result.message||'Entry deleted.',true);
+          confirmButton.innerHTML='<span class="material-symbols-rounded button-icon" aria-hidden="true">delete</span>Delete entry';
+          confirmButton.disabled=true;
+          pendingDeleteEntry=null;
+          window.setTimeout(()=>{
+            const dialog=document.getElementById('delete-confirm-dialog');
+            if(dialog.open)dialog.close();
+          },1800);
+          refreshRegistry();
+        }
+      } catch(error) {
+        console.error('Registry delete failed:',error);
+        showFeedback('delete-feedback','Could not delete the registry entry. Check your connection and try again.');
+      } finally {
+        deleteInProgress=false;
+        if(!deleteSucceeded){
+          confirmButton.disabled=false;
+          confirmButton.innerHTML='<span class="material-symbols-rounded button-icon" aria-hidden="true">delete</span>Delete entry';
+        }
+      }
+    });
+    document.getElementById('record-form').addEventListener('submit',async(event)=>{
+      event.preventDefault(); const form=event.currentTarget; if(!form.reportValidity())return;
+      if(!currentUser?.email){showFeedback('record-feedback','Your session email is unavailable. Please verify your session and try again.');return;}
+      const values={id:document.getElementById('record-id').value,email:currentUser.email,datereceived:document.getElementById('record-date').value,timereceived:document.getElementById('record-time').value,category:document.getElementById('record-category').value,controlno:document.getElementById('record-control').value,originatingoffice:document.getElementById('record-origin').value,receivingoffice:document.getElementById('record-receiving').value,subjectdescription:document.getElementById('record-subject').value,receivedby:document.getElementById('record-receivedby').value,currentstatus:document.getElementById('record-status').value,remarks:document.getElementById('record-remarks').value};
+      const action=recordMode==='edit'?'registryUpdate':'registryCreate';
+      const saveButton=document.getElementById('save-record-button');
+      saveButton.disabled=true;
+      saveButton.innerHTML='<span class="material-symbols-rounded button-icon spin" aria-hidden="true">progress_activity</span>Saving entry…';
+      let saveSucceeded=false;
+      try {
+        const result=await api(action,values);
+        showFeedback('record-feedback',result.message||'Save failed.',result.success);
+        if(result.success){
+          saveSucceeded=true;
+          saveButton.innerHTML='<span class="material-symbols-rounded button-icon" aria-hidden="true">check</span>Saved';
+          saveButton.disabled=true;
+          refreshRegistry();
+          recordSuccessCloseTimer=window.setTimeout(()=>{
+            recordSuccessCloseTimer=null;
+            const dialog=document.getElementById('record-dialog');
+            if(dialog.open)dialog.close();
+          },3500);
+        }
+      } catch(error) {
+        console.error('Registry entry save failed:',error);
+        showFeedback('record-feedback','Could not save the entry. Check your connection and try again.');
+      } finally {
+        if(!saveSucceeded){
+          saveButton.disabled=false;
+          saveButton.innerHTML='Save entry';
+        }
+      }
+    });
+    document.getElementById('profile-form').addEventListener('submit',async(event)=>{
+      event.preventDefault();
+      if(!profileOptionsLoaded||!rankOptions.length||!officeOptions.length){showFeedback('profile-feedback','Rank and office options are still loading or unavailable. Please try again.');return;}
+      const form=event.currentTarget;
+      const submitButton=document.querySelector('button[form="profile-form"]');
+      submitButton.disabled=true;
+      submitButton.innerHTML='<span class="material-symbols-rounded button-icon spin" aria-hidden="true">progress_activity</span>Updating profile…';
+      showFeedback('profile-feedback','Updating profile…');
+      const fields={email:currentUser?.email||sessionStorage.getItem('user_email')||'',firstname:document.getElementById('profile-firstname').value,middlename:document.getElementById('profile-middlename').value,lastname:document.getElementById('profile-lastname').value,qualifier:document.getElementById('profile-qualifier').value,rank:document.getElementById('profile-rank').value,office:document.getElementById('profile-office').value,designation:document.getElementById('profile-designation').value,number:document.getElementById('profile-mobile').value};
+      let profileSaved=false;
+      try {
+        const result=await api('updateProfile',fields);
+        if(!result.success){showFeedback('profile-feedback',result.message||'Profile update failed.');return;}
+        profileSaved=true;
+        submitButton.disabled=false;
+        submitButton.textContent='Save profile';
+        showFeedback('profile-feedback',result.message||'Profile updated.',true);
+        setTimeout(()=>{
+          const dialog=document.getElementById('profile-dialog');
+          if(dialog.open)dialog.close();
+        },4000);
+        const session=await api('session');
+        if(!session.success||!session.user){goToLogin();return;}
+        currentUser=session.user;
+        cacheUserSession(currentUser);
+        fillProfile(currentUser);
+      } catch (error) {
+        console.error(profileSaved?'Session refresh after profile update failed:':'Profile update failed:',error);
+        showFeedback('profile-feedback',profileSaved?'Profile updated, but session details could not be refreshed. Please sign in again.':'Could not update the profile. Check your connection and try again.');
+      } finally {
+        submitButton.disabled=false;
+        submitButton.textContent='Save profile';
+      }
+    });
+    document.getElementById('password-form').addEventListener('submit',async(event)=>{
+      event.preventDefault(); const current=document.getElementById('current-password').value; const next=document.getElementById('new-password').value; const confirm=document.getElementById('confirm-password').value;
+      if(next!==confirm){showFeedback('password-feedback','New passwords do not match.');return;}
+      const form=event.currentTarget;
+      const submitButton=document.querySelector('button[form="password-form"]');
+      submitButton.disabled=true;
+      submitButton.innerHTML='<span class="material-symbols-rounded button-icon spin" aria-hidden="true">progress_activity</span>Updating password…';
+      showFeedback('password-feedback','Updating password…');
+      try {
+        const email = currentUser?.email || sessionStorage.getItem('user_email') || '';
+        const result=await api('passwordUpdate',{email,currentpassword:current,newpassword:next});
+        showFeedback('password-feedback',result.message||'Password update failed.',result.success);
+        if(result.success){
+          submitButton.textContent='Update password';
+          form.reset();
+          document.getElementById('new-password').dispatchEvent(new Event('input',{bubbles:true}));
+          setTimeout(()=>{
+            const dialog=document.getElementById('password-dialog');
+            if(dialog.open)dialog.close();
+            logoutAndRedirect();
+          },4000);
+        } else {
+          submitButton.disabled=false;
+          submitButton.textContent='Update password';
+        }
+      } catch (error) {
+        console.error('Password update failed:',error);
+        showFeedback('password-feedback','Could not update the password. Check your connection and try again.');
+        submitButton.disabled=false;
+        submitButton.textContent='Update password';
+      }
+    });
+    document.getElementById('new-password').addEventListener('input',(event)=>{
+      const password = event.currentTarget.value;
+      const meter = document.getElementById('password-strength');
+      const label = document.getElementById('password-strength-label');
+      const meterGraphic = meter.querySelector('.strength-meter');
+      if (!password) {
+        meter.dataset.strength = 'empty';
+        meterGraphic.setAttribute('aria-label','Password strength: empty');
+        label.textContent = 'Strong = 16+ characters with uppercase, lowercase, a number, and a symbol. Use at least 12 characters.';
+        return;
+      }
+      const variety = [/[a-z]/.test(password),/[A-Z]/.test(password),/[0-9]/.test(password),/[^A-Za-z0-9]/.test(password)].filter(Boolean).length;
+      const strength = password.length < 12 || variety < 3 ? 'weak' : (password.length >= 16 && variety === 4 ? 'strong' : 'normal');
+      meter.dataset.strength = strength;
+      meterGraphic.setAttribute('aria-label',`Password strength: ${strength}`);
+      label.textContent = `${strength[0].toUpperCase()} password · ${password.length}/12 characters. Strong requires 16+ characters plus uppercase, lowercase, a number, and a symbol.`;
+    });
+    document.querySelectorAll('[data-toggle-password]').forEach((button)=>button.addEventListener('click',()=>{
+      const input = document.getElementById(button.dataset.togglePassword);
+      const visible = input.type === 'password';
+      input.type = visible ? 'text' : 'password';
+      button.setAttribute('aria-label',`${visible ? 'Hide' : 'Show'} ${input.labels[0].textContent.toLowerCase()}`);
+      button.title = `${visible ? 'Hide' : 'Show'} password`;
+      button.querySelector('.material-symbols-rounded').textContent = visible ? 'visibility_off' : 'visibility';
+    }));
+    document.getElementById('logout-button').addEventListener('click',logoutAndRedirect);
+    document.getElementById('return-login').addEventListener('click',goToLogin);
+    boot();
+  </script>
+</body>
+</html>
