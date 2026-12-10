@@ -19,27 +19,13 @@
       min-height: 100vh;
       margin: 0;
       display: grid;
-      grid-template-rows: auto 1fr auto;
+      grid-template-rows: auto;
       background:
         radial-gradient(ellipse at 88% 12%, rgba(113, 207, 255, .42), transparent 30rem),
         radial-gradient(ellipse at 4% 95%, rgba(181, 217, 255, .48), transparent 34rem),
         linear-gradient(135deg, #f7fbff 0%, #eaf4ff 100%);
     }
     .shell { width: min(1200px, calc(100% - 40px)); margin: 16px auto 0; }
-    .topbar {
-      min-height: 66px;
-      display: flex;
-      align-items: center;
-      padding: 11px 22px;
-      border: 1px solid rgba(255,255,255,.95);
-      background: rgba(255,255,255,.87);
-      box-shadow: 0 12px 34px rgba(31,75,119,.12);
-    }
-    .identity { display: flex; align-items: center; gap: 13px; }
-    .crest { width: 34px; height: 38px; object-fit: contain; }
-    .agency { margin: 0 0 2px; color: #7184a0; font-size: 9px; font-weight: 800; letter-spacing: 1.7px; }
-    .brand { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.3px; }
-    .product { margin: 2px 0 0; color: #536b88; font-size: 11px; }
     main {
       width: min(820px, calc(100% - 40px));
       align-self: center;
@@ -87,17 +73,7 @@
     .button:hover { background: #0b53c8; transform: translateY(-1px); }
     .button:focus-visible { outline: 3px solid #75b8ff; outline-offset: 3px; }
     .button svg { width: 16px; height: 16px; }
-    footer {
-      width: min(1200px, calc(100% - 40px));
-      min-height: 44px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      margin: 0 auto;
-      color: #657d98;
-      font-size: 10px;
-    }
+
     @media (max-width: 560px) {
       .shell, footer { width: calc(100% - 20px); }
       .shell { margin-top: 8px; }
@@ -118,18 +94,6 @@
   </style>
 </head>
 <body>
-  <header class="shell">
-    <div class="topbar">
-      <div class="identity">
-        <img class="crest" src="assets/images/PRO8.png" alt="">
-        <div>
-          <p class="agency">DOCUMENT MANAGEMENT WORKSPACE</p>
-          <p class="brand">DRMS</p>
-          <p class="product">Document Registry and Monitoring System</p>
-        </div>
-      </div>
-    </div>
-  </header>
   <main aria-labelledby="page-title">
     <div class="status"><span class="status-mark" aria-hidden="true"></span>Page unavailable</div>
     <h1 aria-label="Error 404">404</h1>
@@ -138,13 +102,9 @@
     <div class="actions">
       <a class="button" href="index.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 19-7-7 7-7M5 12h14"/></svg>
-        Go to sign in
+        Go to home page
       </a>
     </div>
   </main>
-  <footer>
-    <span>Digital document workflow · traceable from receipt to release</span>
-    <span>Document Registry and Monitoring System</span>
-  </footer>
 </body>
 </html>
