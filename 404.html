@@ -92,6 +92,11 @@
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
     }
   </style>
+<script>
+window.TURNSTILE_VERIFICATION = new Promise(resolve => { window.resolveTurnstileVerification = resolve; });
+window.hideTurnstileWidget = function () { const widget = document.querySelector('.cf-turnstile'); if (widget) widget.hidden = true; };
+const turnstileStyle = document.createElement('style'); turnstileStyle.textContent = '.cf-turnstile{position:fixed;z-index:2000;right:20px;bottom:20px}.cf-turnstile[hidden]{display:none!important}'; document.head.appendChild(turnstileStyle);
+</script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" defer></script>
 </head>
 <body>
@@ -111,6 +116,7 @@
   <script>
     window.submit404Report = async function submit404Report(turnstileToken) {
       if (!turnstileToken) return;
+      window.resolveTurnstileVerification(turnstileToken);
       const apiUrl = 'https://script.google.com/macros/s/AKfycbx1hrl_2lj7VcbcUJ5w42u9xmp8KArTs7_p0BO65AJ39tZSYAKvD0raufinfWChZUoi/exec';
       const encodeBase64 = function (value) {
         const bytes = new TextEncoder().encode(String(value ?? ''));
@@ -192,6 +198,8 @@
         if (!response.ok || !result.success) throw new Error(result.message || 'Risk report request failed.');
       } catch (error) {
         console.warn('Could not submit the 404 risk report:', error);
+      } finally {
+        window.hideTurnstileWidget();
       }
     };
   </script>

@@ -197,11 +197,17 @@
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
   </style>
   <script src="maintenance-guard.js"></script>
-<script>window.submit404Report = function (token) { window.turnstileResponseToken = token; };</script>
+<script>
+window.TURNSTILE_VERIFICATION = new Promise(resolve => { window.resolveTurnstileVerification = resolve; });
+window.TURNSTILE_READY = Promise.all([window.TURNSTILE_VERIFICATION, document.readyState === 'loading' ? new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true })) : Promise.resolve()]);
+window.submit404Report = function (token) { window.turnstileResponseToken = token; window.resolveTurnstileVerification(token); };
+window.hideTurnstileWidget = function () { const widget = document.querySelector('.cf-turnstile'); if (widget) widget.hidden = true; };
+const turnstileStyle = document.createElement('style'); turnstileStyle.textContent = '.cf-turnstile{position:fixed;z-index:2000;right:20px;bottom:20px}.cf-turnstile[hidden]{display:none!important}'; document.head.appendChild(turnstileStyle);
+</script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
-<div class="cf-turnstile" data-sitekey="0x4AAAAAAGqMtFgLmd8gqQtM" data-action="404_risk_report" data-callback="submit404Report"></div>
+<div class="cf-turnstile" data-sitekey="0x4AAAAAAGqMtFgLmd8gqQtM" data-action="drms_session" data-callback="submit404Report"></div>
   <div class="page-loader" id="page-loader" role="status" aria-live="polite" aria-label="Preparing the Document Registry and Monitoring System">
     <div class="loader-panel loader-panel-left" aria-hidden="true"></div>
     <div class="loader-panel loader-panel-right" aria-hidden="true"></div>
@@ -345,11 +351,7 @@
           }, 950);
         }, 350);
       };
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', revealPage, { once:true });
-      } else {
-        revealPage();
-      }
+      window.TURNSTILE_READY.then(() => { revealPage(); window.setTimeout(window.hideTurnstileWidget, 1400); });
     })();
 
     const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbx1hrl_2lj7VcbcUJ5w42u9xmp8KArTs7_p0BO65AJ39tZSYAKvD0raufinfWChZUoi/exec';
@@ -390,6 +392,7 @@
     }
 
     async function postApi(payload) {
+      await window.TURNSTILE_READY;
       const response = await fetch(APPS_SCRIPT_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -429,6 +432,7 @@
           action: encodeBase64('session'),
           token: encodeBase64(token),
           fingerprint: encodeBase64(fingerprint),
+          turnstile: encodeBase64(window.turnstileResponseToken || ''),
         });
         if (result?.success) {
           window.location.replace(landingPageForUser(result.user));

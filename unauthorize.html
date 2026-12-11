@@ -27,7 +27,14 @@
     @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; } }
   </style>
   <script src="maintenance-guard.js"></script>
-<script>window.submit404Report = function (token) { window.turnstileResponseToken = token; };</script>
+<script>
+window.TURNSTILE_VERIFICATION = new Promise(resolve => { window.resolveTurnstileVerification = resolve; });
+window.TURNSTILE_READY = Promise.all([window.TURNSTILE_VERIFICATION, document.readyState === 'loading' ? new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true })) : Promise.resolve()]);
+window.submit404Report = function (token) { window.turnstileResponseToken = token; window.resolveTurnstileVerification(token); };
+window.hideTurnstileWidget = function () { const widget = document.querySelector('.cf-turnstile'); if (widget) widget.hidden = true; };
+const turnstileStyle = document.createElement('style'); turnstileStyle.textContent = '.cf-turnstile{position:fixed;z-index:2000;right:20px;bottom:20px}.cf-turnstile[hidden]{display:none!important}'; document.head.appendChild(turnstileStyle);
+window.TURNSTILE_READY.then(window.hideTurnstileWidget);
+</script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>

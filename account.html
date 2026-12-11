@@ -202,11 +202,17 @@
     @media(prefers-reduced-motion:reduce) { .session-spinner,.session-progress::after,.registry-loader,.summary-count-spinner { animation:none; } .session-progress::after { width:65%; } .report-setting-feedback { transition:none; } }
   </style>
   <script src="maintenance-guard.js"></script>
-<script>window.submit404Report = function (token) { window.turnstileResponseToken = token; };</script>
+<script>
+window.TURNSTILE_VERIFICATION = new Promise(resolve => { window.resolveTurnstileVerification = resolve; });
+window.TURNSTILE_READY = Promise.all([window.TURNSTILE_VERIFICATION, document.readyState === 'loading' ? new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true })) : Promise.resolve()]);
+window.submit404Report = function (token) { window.turnstileResponseToken = token; window.resolveTurnstileVerification(token); };
+window.hideTurnstileWidget = function () { const widget = document.querySelector('.cf-turnstile'); if (widget) widget.hidden = true; };
+const turnstileStyle = document.createElement('style'); turnstileStyle.textContent = '.cf-turnstile{position:fixed;z-index:2000;right:20px;bottom:20px}.cf-turnstile[hidden]{display:none!important}'; document.head.appendChild(turnstileStyle);
+</script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
-<div class="cf-turnstile" data-sitekey="0x4AAAAAAGqMtFgLmd8gqQtM" data-action="404_risk_report" data-callback="submit404Report"></div>
+<div class="cf-turnstile" data-sitekey="0x4AAAAAAGqMtFgLmd8gqQtM" data-action="drms_session" data-callback="submit404Report"></div>
   <header class="topbar">
     <div class="brand"><img src="assets/images/PRO8.png"/><div><p class="brand-title">Document Registry and Monitoring System</p><p class="brand-sub">Document traceability. Clear accountability.</p></div></div>
     <div class="top-actions"><span class="user-chip" id="user-chip">Checking session…</span><button class="logout" id="logout-button" type="button" disabled><span class="material-symbols-rounded button-icon" aria-hidden="true">logout</span> Log out</button></div>
@@ -214,8 +220,8 @@
   <main id="loading-view" class="session-loading" role="status" aria-live="polite" aria-busy="true">
     <div class="session-loading-card">
       <span class="session-spinner" aria-hidden="true"></span>
-      <p class="session-loading-title">Checking your session</p>
-      <p class="session-loading-copy">Verifying administrator access before loading account management.</p>
+      <p class="session-loading-title">Checking services</p>
+      <p class="session-loading-copy">Complete Cloudflare verification to continue to account management.</p>
       <div class="session-progress" aria-hidden="true"></div>
     </div>
   </main>
@@ -327,7 +333,7 @@
     const fingerprint = sessionStorage.getItem('auth_fingerprint') || '';
     let currentUser=null, accounts=[], roles=[], ranks=[], offices=[], accountTable=null, pendingAccountAction=null, IDLE_TIMEOUT_MS=180000, warningTimer=null, warningCountdownTimer=null, settingsDismissTimer=null, isLoggingOut=false;
     function encodeBase64(value){const bytes=new TextEncoder().encode(String(value??''));let binary='';bytes.forEach(byte=>binary+=String.fromCharCode(byte));return btoa(binary)}
-    async function api(action,fields={}){const payload=Object.fromEntries(Object.entries({action,token,fingerprint,...fields}).map(([key,value])=>[key,encodeBase64(value)]));const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),redirect:'follow'});return response.json()}
+    async function api(action,fields={}){await window.TURNSTILE_READY;const requestFields=action==='session'&&!window.turnstileSessionSubmitted?{turnstile:window.turnstileResponseToken||'',...fields}:fields;if(action==='session')window.turnstileSessionSubmitted=true;const payload=Object.fromEntries(Object.entries({action,token,fingerprint,...requestFields}).map(([key,value])=>[key,encodeBase64(value)]));const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),redirect:'follow'});return response.json()}
     function clearSession(){['auth_token','auth_fingerprint','user_email','user_name','user_designation','user_id','user_role','user_timeout_session','user_firstname','user_middlename','user_lastname','user_qualifier','user_rank','user_office','user_number'].forEach(key=>sessionStorage.removeItem(key))}
     function goToLogin(){clearSession();location.assign('index.html')}
     function cacheUser(user){Object.entries({user_id:user.id||'',user_email:user.email||'',user_name:user.name||'',user_firstname:user.firstName||'',user_middlename:user.middleName||'',user_lastname:user.lastName||'',user_qualifier:user.qualifier||'',user_designation:user.designation||'',user_role:user.roleName||user.role||'',user_rank:user.rank||'',user_office:user.office||'',user_number:user.number||'',user_timeout_session:user.Time_out_session||''}).forEach(([key,value])=>sessionStorage.setItem(key,String(value)))}
@@ -394,7 +400,7 @@
     document.getElementById('account-search').addEventListener('input',applyAccountFilters);document.getElementById('account-status-filter').addEventListener('change',applyAccountFilters);document.getElementById('account-role-filter').addEventListener('change',applyAccountFilters);document.getElementById('reload-accounts-button').addEventListener('click',loadAccounts);document.getElementById('add-account-button').addEventListener('click',()=>openAccountForm());document.getElementById('logout-button').addEventListener('click',logoutAndRedirect);document.getElementById('return-login').addEventListener('click',goToLogin);
     document.querySelectorAll('[data-placeholder-menu]').forEach(button=>button.addEventListener('click',event=>event.preventDefault()));document.querySelectorAll('[data-dialog]').forEach(button=>button.addEventListener('click',()=>{const dialog=document.getElementById(button.dataset.dialog);if(dialog.id==='settings-dialog')clearTimeout(settingsDismissTimer);dialog.showModal();if(dialog.id==='settings-dialog'){settingsFeedback();loadSystemSettings()}}));document.querySelectorAll('[data-close-dialog]').forEach(button=>button.addEventListener('click',()=>document.getElementById(button.dataset.closeDialog).close()));document.querySelectorAll('#profile-dialog,#password-dialog').forEach(dialog=>dialog.addEventListener('close',()=>feedback(dialog.id==='profile-dialog'?'profile-feedback':'password-feedback')));document.getElementById('settings-dialog').addEventListener('close',()=>{clearTimeout(settingsDismissTimer);settingsFeedback()});
     async function boot(){if(window.MAINTENANCE_CHECK_PROMISE&&!(await window.MAINTENANCE_CHECK_PROMISE))return;if(!token||!fingerprint){goToLogin();return}try{const session=await api('session',{includeRecords:'false'});if(!session.success||!session.user){goToLogin();return}currentUser=session.user;const role=String(currentUser.roleName||currentUser.role||'').trim().toLowerCase();if(role!=='administrator'){location.replace('dashboard.html');return}cacheUser(currentUser);applyRoleMenus(role);document.getElementById('user-chip').textContent=currentUser.email;document.getElementById('sidebar-profile-label').textContent=(role+' Profile').toUpperCase();document.getElementById('sidebar-profile-name').textContent=String(currentUser.name||currentUser.email).toUpperCase();document.getElementById('sidebar-profile-designation').textContent=currentUser.designation||'';document.getElementById('logout-button').disabled=false;document.getElementById('add-account-button').disabled=false;document.querySelectorAll('[data-dialog]').forEach(button=>button.disabled=false);const dropdowns=await api('dropdowns');if(!dropdowns.success)throw new Error(dropdowns.message||'Could not load account options.');roles=dropdowns.roles||[];ranks=dropdowns.ranks||[];offices=dropdowns.offices||[];fillRoleFilter();setProfile(currentUser);startIdleTimeout();await loadAccounts()}catch(error){console.error('Account management could not load:',error);document.querySelector('#access-denied h1').textContent='Unable to verify session';document.querySelector('#access-denied p').textContent=error.message||'The session could not be checked. Please sign in again.';document.getElementById('access-denied').classList.remove('hidden')}}
-    renderAccounts();applyRoleMenus('');document.getElementById('add-account-button').disabled=true;document.querySelectorAll('[data-dialog]').forEach(button=>button.disabled=true);document.getElementById('loading-view').classList.add('hidden');document.getElementById('app-layout').classList.remove('hidden');showLoading();boot();
+    renderAccounts();applyRoleMenus('');document.getElementById('add-account-button').disabled=true;document.querySelectorAll('[data-dialog]').forEach(button=>button.disabled=true);document.getElementById('loading-view').classList.add('hidden');document.getElementById('app-layout').classList.remove('hidden');showLoading();window.TURNSTILE_READY.then(boot).finally(window.hideTurnstileWidget);
   </script>
 </body>
 </html>

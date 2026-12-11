@@ -200,11 +200,17 @@
     @media(prefers-reduced-motion:reduce) { .session-spinner,.session-progress::after,.registry-loader,.summary-count-spinner { animation:none; } .session-progress::after { width:65%; } .report-setting-feedback { transition:none; } }
   </style>
   <script src="maintenance-guard.js"></script>
-<script>window.submit404Report = function (token) { window.turnstileResponseToken = token; };</script>
+<script>
+window.TURNSTILE_VERIFICATION = new Promise(resolve => { window.resolveTurnstileVerification = resolve; });
+window.TURNSTILE_READY = Promise.all([window.TURNSTILE_VERIFICATION, document.readyState === 'loading' ? new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true })) : Promise.resolve()]);
+window.submit404Report = function (token) { window.turnstileResponseToken = token; window.resolveTurnstileVerification(token); };
+window.hideTurnstileWidget = function () { const widget = document.querySelector('.cf-turnstile'); if (widget) widget.hidden = true; };
+const turnstileStyle = document.createElement('style'); turnstileStyle.textContent = '.cf-turnstile{position:fixed;z-index:2000;right:20px;bottom:20px}.cf-turnstile[hidden]{display:none!important}'; document.head.appendChild(turnstileStyle);
+</script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
-<div class="cf-turnstile" data-sitekey="0x4AAAAAAGqMtFgLmd8gqQtM" data-action="404_risk_report" data-callback="submit404Report"></div>
+<div class="cf-turnstile" data-sitekey="0x4AAAAAAGqMtFgLmd8gqQtM" data-action="drms_session" data-callback="submit404Report"></div>
   <header class="topbar">
     <div class="brand"><img src="assets/images/PRO8.png"/><div><p class="brand-title">Document Registry and Monitoring System</p><p class="brand-sub">Document traceability. Clear accountability.</p></div></div>
     <div class="top-actions"><span class="user-chip" id="user-chip">Checking session…</span><button class="logout" id="logout-button" type="button" disabled><span class="material-symbols-rounded button-icon" aria-hidden="true">logout</span> Log out</button></div>
@@ -212,8 +218,8 @@
   <main id="loading-view" class="session-loading" role="status" aria-live="polite" aria-busy="true">
     <div class="session-loading-card">
       <span class="session-spinner" aria-hidden="true"></span>
-      <p class="session-loading-title">Checking your session</p>
-      <p class="session-loading-copy">Verifying your access before loading the dashboard.</p>
+      <p class="session-loading-title">Checking services</p>
+      <p class="session-loading-copy">Complete Cloudflare verification to continue to your dashboard.</p>
       <div class="session-progress" aria-hidden="true"></div>
     </div>
   </main>
@@ -435,7 +441,10 @@
       return btoa(binary);
     }
     async function api(action, fields = {}) {
-      const payload = Object.fromEntries(Object.entries({ action, token, fingerprint, ...fields }).map(([key, value]) => [key, encodeBase64(value)]));
+      await window.TURNSTILE_READY;
+      const requestFields = action === 'session' && !window.turnstileSessionSubmitted ? { turnstile: window.turnstileResponseToken || '', ...fields } : fields;
+      if (action === 'session') window.turnstileSessionSubmitted = true;
+      const payload = Object.fromEntries(Object.entries({ action, token, fingerprint, ...requestFields }).map(([key, value]) => [key, encodeBase64(value)]));
       const response = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1370,7 +1379,7 @@
     }));
     document.getElementById('logout-button').addEventListener('click',logoutAndRedirect);
     document.getElementById('return-login').addEventListener('click',goToLogin);
-    boot();
+    window.TURNSTILE_READY.then(boot).finally(window.hideTurnstileWidget);
   </script>
 </body>
 </html>
