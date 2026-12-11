@@ -30,19 +30,6 @@
         radial-gradient(ellipse at 5% 96%, rgba(181, 217, 255, .55), transparent 36rem),
         linear-gradient(135deg, #f7fbff 0%, #eaf4ff 100%);
     }
-    .page-loader { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; overflow:hidden; color:#fff; background:transparent; }
-    .loader-panel { position:absolute; top:0; bottom:0; width:50.1%; background:#122d50; transition:transform .9s cubic-bezier(.76,0,.24,1),background-color .9s ease; }
-    .loader-panel-left { left:0; }
-    .loader-panel-right { right:0; }
-    .loader-content { position:relative; z-index:1; display:grid; justify-items:center; gap:15px; transition:opacity .3s ease,transform .45s ease; }
-    .loader-mark { width:52px; height:52px; border:4px solid rgba(255,255,255,.24); border-top-color:#75b8ff; border-right-color:#75b8ff; border-radius:50%; animation:loader-spin .8s linear infinite; }
-    .loader-caption { margin:0; color:#d6e9ff; font-size:11px; font-weight:700; letter-spacing:1.1px; text-transform:uppercase; }
-    .page-loader.is-opening .loader-panel-left,.page-loader.is-opening .loader-panel-right { background-color:rgba(18,45,80,.66); }
-    .page-loader.is-opening .loader-panel-left { transform:translateX(-101%); }
-    .page-loader.is-opening .loader-panel-right { transform:translateX(101%); }
-    .page-loader.is-opening .loader-content { opacity:0; transform:scale(.92); }
-    .page-loader.is-hidden { display:none; }
-    @keyframes loader-spin { to { transform:rotate(360deg); } }
     button, input { font: inherit; }
     .shell { width: min(1500px, calc(100% - 56px)); margin: 10px auto 0; }
     .topbar {
@@ -196,7 +183,7 @@
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
   </style>
-  <script src="maintenance-guard.js"></script>
+  <script>window.TURNSTILE_IN_MAINTENANCE_OVERLAY = true;</script>
 <script>
 window.TURNSTILE_VERIFICATION = new Promise(resolve => { window.resolveTurnstileVerification = resolve; });
 window.TURNSTILE_READY = Promise.all([window.TURNSTILE_VERIFICATION, document.readyState === 'loading' ? new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true })) : Promise.resolve()]);
@@ -204,18 +191,10 @@ window.submit404Report = function (token) { window.turnstileResponseToken = toke
 window.hideTurnstileWidget = function () { const widget = document.querySelector('.cf-turnstile'); if (widget) widget.hidden = true; };
 const turnstileStyle = document.createElement('style'); turnstileStyle.textContent = '.cf-turnstile{position:fixed;z-index:2000;right:20px;bottom:20px}.cf-turnstile[hidden]{display:none!important}'; document.head.appendChild(turnstileStyle);
 </script>
+  <script src="maintenance-guard.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
-<div class="cf-turnstile" data-sitekey="0x4AAAAAAGqMtFgLmd8gqQtM" data-action="drms_session" data-callback="submit404Report"></div>
-  <div class="page-loader" id="page-loader" role="status" aria-live="polite" aria-label="Preparing the Document Registry and Monitoring System">
-    <div class="loader-panel loader-panel-left" aria-hidden="true"></div>
-    <div class="loader-panel loader-panel-right" aria-hidden="true"></div>
-    <div class="loader-content" aria-hidden="true">
-      <span class="loader-mark"></span>
-      <p class="loader-caption">Preparing your workspace</p>
-    </div>
-  </div>
   <div class="shell">
     <header class="topbar" aria-label="Agency header">
       <div class="identity">
@@ -334,26 +313,6 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
     </div>
   </dialog>
   <script>
-    (() => {
-      const loader = document.getElementById('page-loader');
-      const revealPage = () => {
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reducedMotion) {
-          loader.classList.add('is-hidden');
-          window.requestAnimationFrame(showPrivacyNoticeIfRequired);
-          return;
-        }
-        window.setTimeout(() => {
-          loader.classList.add('is-opening');
-          window.setTimeout(() => {
-            loader.classList.add('is-hidden');
-            showPrivacyNoticeIfRequired();
-          }, 950);
-        }, 350);
-      };
-      window.TURNSTILE_READY.then(() => { revealPage(); window.setTimeout(window.hideTurnstileWidget, 1400); });
-    })();
-
     const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbx1hrl_2lj7VcbcUJ5w42u9xmp8KArTs7_p0BO65AJ39tZSYAKvD0raufinfWChZUoi/exec';
     const form = document.querySelector('#login-form');
     const emailInput = document.querySelector('#email');
@@ -393,6 +352,9 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
 
     async function postApi(payload) {
       await window.TURNSTILE_READY;
+      if (window.MAINTENANCE_CHECK_PROMISE && !(await window.MAINTENANCE_CHECK_PROMISE)) {
+        throw new Error('Service availability could not be confirmed.');
+      }
       const response = await fetch(APPS_SCRIPT_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },

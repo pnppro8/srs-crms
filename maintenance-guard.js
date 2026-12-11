@@ -12,6 +12,8 @@
     '.maintenance-check-panel-left{left:0}',
     '.maintenance-check-panel-right{right:0}',
     '.maintenance-check-content{position:relative;z-index:1;display:grid;justify-items:center;gap:15px;transition:opacity .3s ease,transform .45s ease}',
+    '.maintenance-check-content .cf-turnstile{position:relative!important;right:auto!important;bottom:auto!important;z-index:auto!important}',
+    '.maintenance-check-content .cf-turnstile[hidden]{display:none!important}',
     '.maintenance-check-spinner{width:52px;height:52px;border:4px solid #c8ddf5;border-top-color:#1264e8;border-right-color:#1264e8;border-radius:50%;animation:maintenance-check-spin .8s linear infinite}',
     '.maintenance-check-caption{margin:0;color:#234363;font:700 11px/1.4 "Segoe UI",Arial,sans-serif;letter-spacing:1.1px;text-transform:uppercase}',
     '.maintenance-check-overlay.is-opening .maintenance-check-panel{background-color:rgba(234,244,255,.66)}',
@@ -27,7 +29,7 @@
   overlay.className = 'maintenance-check-overlay';
   overlay.setAttribute('role', 'status');
   overlay.setAttribute('aria-live', 'polite');
-  overlay.setAttribute('aria-label', 'Checking service availability');
+  overlay.setAttribute('aria-label', window.TURNSTILE_IN_MAINTENANCE_OVERLAY ? 'Cloudflare verification required' : 'Checking service availability');
   const leftPanel = document.createElement('div');
   leftPanel.className = 'maintenance-check-panel maintenance-check-panel-left';
   leftPanel.setAttribute('aria-hidden', 'true');
@@ -36,13 +38,24 @@
   rightPanel.setAttribute('aria-hidden', 'true');
   const content = document.createElement('div');
   content.className = 'maintenance-check-content';
-  content.setAttribute('aria-hidden', 'true');
+  if (!window.TURNSTILE_IN_MAINTENANCE_OVERLAY) content.setAttribute('aria-hidden', 'true');
   const spinner = document.createElement('span');
   spinner.className = 'maintenance-check-spinner';
   const caption = document.createElement('p');
   caption.className = 'maintenance-check-caption';
   caption.textContent = 'Checking service availability';
   content.append(spinner, caption);
+  let turnstileWidget = null;
+  if (window.TURNSTILE_IN_MAINTENANCE_OVERLAY) {
+    turnstileWidget = document.createElement('div');
+    turnstileWidget.className = 'cf-turnstile';
+    turnstileWidget.setAttribute('data-sitekey', '0x4AAAAAAGqMtFgLmd8gqQtM');
+    turnstileWidget.setAttribute('data-action', 'drms_session');
+    turnstileWidget.setAttribute('data-callback', 'submit404Report');
+    spinner.hidden = true;
+    caption.hidden = true;
+    content.appendChild(turnstileWidget);
+  }
   overlay.append(leftPanel, rightPanel, content);
   root.appendChild(overlay);
 
@@ -55,6 +68,14 @@
   }
 
   window.MAINTENANCE_CHECK_PROMISE = (async function () {
+    if (turnstileWidget) {
+      if (!window.TURNSTILE_VERIFICATION) return false;
+      await window.TURNSTILE_VERIFICATION;
+      if (typeof window.hideTurnstileWidget === 'function') window.hideTurnstileWidget();
+      overlay.setAttribute('aria-label', 'Checking service availability');
+      spinner.hidden = false;
+      caption.hidden = false;
+    }
     const controller = new AbortController();
     const timeout = window.setTimeout(function () { controller.abort(); }, 8000);
     try {
