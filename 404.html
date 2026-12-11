@@ -92,8 +92,10 @@
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
     }
   </style>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" defer></script>
 </head>
 <body>
+<div class="cf-turnstile" data-sitekey="0x4AAAAAAGqMtFgLmd8gqQtM" data-action="404_risk_report" data-callback="submit404Report"></div>
   <main aria-labelledby="page-title">
     <div class="status"><span class="status-mark" aria-hidden="true"></span>Page unavailable</div>
     <h1 aria-label="Error 404">404</h1>
@@ -107,7 +109,8 @@
     </div>
   </main>
   <script>
-    (async function reportNotFound() {
+    window.submit404Report = async function submit404Report(turnstileToken) {
+      if (!turnstileToken) return;
       const apiUrl = 'https://script.google.com/macros/s/AKfycbx1hrl_2lj7VcbcUJ5w42u9xmp8KArTs7_p0BO65AJ39tZSYAKvD0raufinfWChZUoi/exec';
       const encodeBase64 = function (value) {
         const bytes = new TextEncoder().encode(String(value ?? ''));
@@ -161,7 +164,7 @@
       const values = {
         action: 'riskReport',
         risklevel: 'Low',
-        risktype: 'Malicious User',
+        risktype: 'Invalid URL Request',
         requestmethod: 'GET',
         urlrequest: window.location.href,
         originrequest: window.location.origin,
@@ -171,6 +174,7 @@
         date: new Date().toISOString(),
         email: email,
         ip: ip,
+        turnstile: turnstileToken,
       };
       const payload = Object.fromEntries(Object.entries(values).map(function (entry) {
         return [entry[0], encodeBase64(entry[1])];
@@ -189,7 +193,7 @@
       } catch (error) {
         console.warn('Could not submit the 404 risk report:', error);
       }
-    })();
+    };
   </script>
 </body>
 </html>

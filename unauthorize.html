@@ -27,8 +27,11 @@
     @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; } }
   </style>
   <script src="maintenance-guard.js"></script>
+<script>window.submit404Report = function (token) { window.turnstileResponseToken = token; };</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
+<div class="cf-turnstile" data-sitekey="0x4AAAAAAGqMtFgLmd8gqQtM" data-action="404_risk_report" data-callback="submit404Report"></div>
   <header class="topbar">
     <div class="brand">
       <img src="assets/images/PRO8.png" alt="">

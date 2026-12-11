@@ -141,8 +141,11 @@
     @media(prefers-reduced-motion:reduce) { .session-spinner,.session-progress::after,.summary-count-spinner { animation:none; } .session-progress::after { width:65%; } .report-setting-feedback { transition:none; } }
   </style>
   <script src="maintenance-guard.js"></script>
+<script>window.submit404Report = function (token) { window.turnstileResponseToken = token; };</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
+<div class="cf-turnstile" data-sitekey="0x4AAAAAAGqMtFgLmd8gqQtM" data-action="404_risk_report" data-callback="submit404Report"></div>
   <header class="topbar">
     <div class="brand"><img src="assets/images/PRO8.png"/><div><p class="brand-title">Document Registry and Monitoring System</p><p class="brand-sub">Document traceability. Clear accountability.</p></div></div>
     <div class="top-actions"><span class="user-chip" id="user-chip">Checking session…</span><button class="logout" id="logout-button" type="button" disabled><span class="material-symbols-rounded button-icon" aria-hidden="true">logout</span> Log out</button></div>
