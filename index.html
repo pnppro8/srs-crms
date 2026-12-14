@@ -191,7 +191,7 @@ window.submit404Report = function (token) { window.turnstileResponseToken = toke
 window.hideTurnstileWidget = function () { const widget = document.querySelector('.cf-turnstile'); if (widget) widget.hidden = true; };
 const turnstileStyle = document.createElement('style'); turnstileStyle.textContent = '.cf-turnstile{position:fixed;z-index:2000;right:20px;bottom:20px}.cf-turnstile[hidden]{display:none!important}'; document.head.appendChild(turnstileStyle);
 </script>
-  <script src="maintenance-guard.js"></script>
+  <script src="assets/js/maintenance-guard.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
@@ -313,7 +313,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
     </div>
   </dialog>
   <script>
-    const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbx1hrl_2lj7VcbcUJ5w42u9xmp8KArTs7_p0BO65AJ39tZSYAKvD0raufinfWChZUoi/exec';
+    const APPS_SCRIPT_API_URL = 'https://waf.pnppro8-dev.workers.dev';
     const form = document.querySelector('#login-form');
     const emailInput = document.querySelector('#email');
     const password = document.querySelector('#password');
