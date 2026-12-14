@@ -558,6 +558,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       message.classList.add('d-none');
 
       try {
+        await window.TURNSTILE_READY;
         const client = [
           navigator.userAgent,
           screen.width,
@@ -572,6 +573,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
           password: encodeBase64(rawPassword),
           action: encodeBase64('login'),
           fingerprint: encodeBase64(fingerprint),
+          turnstile: encodeBase64(window.turnstileResponseToken || ''),
         };
 
         const response = await fetch(API_URL, {
