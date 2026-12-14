@@ -195,6 +195,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
+  <div class="cf-turnstile" data-sitekey="0x4AAAAAAGvB1Anxe3fBcuCq" data-action="drms_session" data-callback="submit404Report"></div>
   <div class="shell">
     <header class="topbar" aria-label="Agency header">
       <div class="identity">
@@ -313,7 +314,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
     </div>
   </dialog>
   <script>
-    const APPS_SCRIPT_API_URL = 'https://waf.pnppro8-dev.workers.dev';
+    const API_URL = 'https://waf.pnppro8-dev.workers.dev/';
     const form = document.querySelector('#login-form');
     const emailInput = document.querySelector('#email');
     const password = document.querySelector('#password');
@@ -355,7 +356,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       if (window.MAINTENANCE_CHECK_PROMISE && !(await window.MAINTENANCE_CHECK_PROMISE)) {
         throw new Error('Service availability could not be confirmed.');
       }
-      const response = await fetch(APPS_SCRIPT_API_URL, {
+      const response = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload),
@@ -573,7 +574,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
           fingerprint: encodeBase64(fingerprint),
         };
 
-        const response = await fetch(APPS_SCRIPT_API_URL, {
+        const response = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload),
