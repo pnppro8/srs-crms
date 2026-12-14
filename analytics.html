@@ -271,7 +271,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
   </dialog>
   <div id="access-denied" class="access-denied hidden"><h1>Session expired</h1><p>Your session is no longer valid. Please sign in again.</p><button class="primary" id="return-login" type="button">Return to login</button></div>
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbx1hrl_2lj7VcbcUJ5w42u9xmp8KArTs7_p0BO65AJ39tZSYAKvD0raufinfWChZUoi/exec';
+    const APPS_SCRIPT_API_URL = 'https://waf.pnppro8-dev.workers.dev';
     const token = sessionStorage.getItem('auth_token') || '';
     const fingerprint = sessionStorage.getItem('auth_fingerprint') || '';
     let IDLE_TIMEOUT_MS = 3 * 60 * 1000;

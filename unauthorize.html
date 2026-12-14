@@ -26,7 +26,7 @@
     @media(max-width:700px) { .topbar{height:60px;padding:0 14px}.brand-sub{display:none}main{min-height:calc(100vh - 60px);padding:18px}.message-card{padding:32px 22px} }
     @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; } }
   </style>
-  <script src="maintenance-guard.js"></script>
+  <script src="assets/js/maintenance-guard.js"></script>
 <script>
 window.TURNSTILE_VERIFICATION = new Promise(resolve => { window.resolveTurnstileVerification = resolve; });
 window.TURNSTILE_READY = Promise.all([window.TURNSTILE_VERIFICATION, document.readyState === 'loading' ? new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true })) : Promise.resolve()]);
