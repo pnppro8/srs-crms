@@ -1,6 +1,6 @@
 (function () {
   // Include this script in the <head> of every application page except maintenance.html.
-  const API_URL = 'https://script.google.com/macros/s/AKfycbx1hrl_2lj7VcbcUJ5w42u9xmp8KArTs7_p0BO65AJ39tZSYAKvD0raufinfWChZUoi/exec';
+  const API_URL = 'https://waf.pnppro8-dev.workers.dev/';
   const root = document.documentElement;
   root.classList.add('maintenance-check-pending');
 
@@ -49,7 +49,7 @@
   if (window.TURNSTILE_IN_MAINTENANCE_OVERLAY) {
     turnstileWidget = document.createElement('div');
     turnstileWidget.className = 'cf-turnstile';
-    turnstileWidget.setAttribute('data-sitekey', '0x4AAAAAAGqMtFgLmd8gqQtM');
+    turnstileWidget.setAttribute('data-sitekey', '0x4AAAAAAGvB1Anxe3fBcuCq');
     turnstileWidget.setAttribute('data-action', 'drms_session');
     turnstileWidget.setAttribute('data-callback', 'submit404Report');
     spinner.hidden = true;
