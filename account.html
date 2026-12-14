@@ -328,7 +328,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
   <div id="access-denied" class="access-denied hidden"><div class="access-denied-card"><h1>Session expired</h1><p>Your session is no longer valid. Please sign in again.</p><button class="primary" id="return-login" type="button">Return to login</button></div></div>
   <script src="https://cdn.datatables.net/3.1.6/js/dataTables.js"></script>
   <script>
-    const APPS_SCRIPT_API_URL = 'https://waf.pnppro8-dev.workers.dev';
+    const API_URL = 'https://waf.pnppro8-dev.workers.dev';
     const token = sessionStorage.getItem('auth_token') || '';
     const fingerprint = sessionStorage.getItem('auth_fingerprint') || '';
     let currentUser=null, accounts=[], roles=[], ranks=[], offices=[], accountTable=null, pendingAccountAction=null, IDLE_TIMEOUT_MS=180000, warningTimer=null, warningCountdownTimer=null, settingsDismissTimer=null, isLoggingOut=false;
