@@ -361,7 +361,8 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       <form id="record-form">
         <input type="hidden" id="record-id">
         <div class="form-grid">
-          <div class="field"><label for="record-control">Control number</label><input id="record-control" list="control-number-suggestions" maxlength="100" autocomplete="off" required><datalist id="control-number-suggestions"></datalist></div>
+          <div class="field full"><label for="record-control">Control number</label><input id="record-control" list="control-number-suggestions" maxlength="100" autocomplete="off" required><datalist id="control-number-suggestions"></datalist></div>
+          <div class="field"><label for="record-type">Type</label><select id="record-type" required><option selected value="">Select document type</option><option>Memo</option><option>Letter</option></select></div>
           <div class="field"><label for="record-category">Category</label><select id="record-category" maxlength="100" required><option selected value="">Select category</option><option>RUSH</option><option>PRIORITY</option><option>ROUTINARY</option></select></div>
           <div class="field full"><label for="record-subject">Subject / description</label><textarea id="record-subject" rows=3 maxlength="1000" required></textarea></div>
           <div class="field"><label for="record-date">Date received/released</label><input id="record-date" type="date" required></div>
@@ -733,7 +734,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       if (!summaryCardsLoading) updateCategorySummary(registryRecords);
       const data = registryRecords.map((record) => ({
         id: record.id || record.registryid || '',
-        date: displayDate(record.datereceived), time: record.timereceived || '', category: record.category || '',
+        date: displayDate(record.datereceived), time: record.timereceived || '', type: record.type || '', category: record.category || '',
         origin: officeDisplayName(record.fromoriginatingoffice || record.originatingoffice || ''), subject: record.subjectdescription || '',
         control: record.controlno || '', receiving: officeDisplayName(record.receivingoffice || ''), receivedBy: record.receivedby || '',
         status: record.currentstatus || '', remarks: record.actiontakenremarks || record.remarksnotes || '',
@@ -1102,6 +1103,10 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       document.getElementById('record-id').value = record.id || '';
       document.getElementById('record-date').value = record.date || (mode === 'create' ? localDate : '');
       document.getElementById('record-time').value = timeInputValue(record.time) || (mode === 'create' ? localTime : '');
+      const recordType=document.getElementById('record-type');
+      const savedType=String(record.type||'').trim().toLowerCase();
+      const matchingType=Array.from(recordType.options).find((option)=>option.value.toLowerCase()===savedType);
+      recordType.value=matchingType?matchingType.value:'';
       document.getElementById('record-category').value = record.category || '';
       document.getElementById('record-control').value = record.control || '';
       document.getElementById('record-subject').value = record.subject || '';
@@ -1141,6 +1146,10 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       const now=new Date();
       document.getElementById('record-date').value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
       document.getElementById('record-time').value=[String(now.getHours()).padStart(2,'0'),String(now.getMinutes()).padStart(2,'0')].join(':');
+      const type=document.getElementById('record-type');
+      const typeValue=String(previous.type||'').trim();
+      const typeOption=Array.from(type.options).find((option)=>option.value.toLocaleLowerCase()===typeValue.toLocaleLowerCase());
+      if(typeOption)type.value=typeOption.value;
       const category=document.getElementById('record-category');
       const categoryValue=String(previous.category||'').trim();
       const categoryOption=Array.from(category.options).find((option)=>option.value.toLocaleLowerCase()===categoryValue.toLocaleLowerCase());
@@ -1240,7 +1249,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
     document.getElementById('record-form').addEventListener('submit',async(event)=>{
       event.preventDefault(); const form=event.currentTarget; if(!form.reportValidity())return;
       if(!currentUser?.email){showFeedback('record-feedback','Your session email is unavailable. Please verify your session and try again.');return;}
-      const values={id:document.getElementById('record-id').value,email:currentUser.email,datereceived:document.getElementById('record-date').value,timereceived:document.getElementById('record-time').value,category:document.getElementById('record-category').value,controlno:document.getElementById('record-control').value,originatingoffice:document.getElementById('record-origin').value,receivingoffice:document.getElementById('record-receiving').value,subjectdescription:document.getElementById('record-subject').value,receivedby:document.getElementById('record-receivedby').value,currentstatus:document.getElementById('record-status').value,remarks:document.getElementById('record-remarks').value};
+      const values={id:document.getElementById('record-id').value,email:currentUser.email,type:document.getElementById('record-type').value,datereceived:document.getElementById('record-date').value,timereceived:document.getElementById('record-time').value,category:document.getElementById('record-category').value,controlno:document.getElementById('record-control').value,originatingoffice:document.getElementById('record-origin').value,receivingoffice:document.getElementById('record-receiving').value,subjectdescription:document.getElementById('record-subject').value,receivedby:document.getElementById('record-receivedby').value,currentstatus:document.getElementById('record-status').value,remarks:document.getElementById('record-remarks').value};
       const action=recordMode==='edit'?'registryUpdate':'registryCreate';
       const saveButton=document.getElementById('save-record-button');
       saveButton.disabled=true;
