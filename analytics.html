@@ -66,6 +66,28 @@
     .status-summary-content[hidden] { display:none; }
     .status-summary-heading { margin:0; color:var(--navy); font-size:14px; font-weight:800; }
     .status-summary-toggle { min-width:112px; justify-content:center; gap:7px; }
+    .category-type-summary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(18px,3vw,38px); padding:20px 22px 24px; }
+    .category-type-summary-block { min-width:0; }
+    .summary-chart-heading { margin:0 0 8px; color:#5d6269; font-size:18px; font-weight:500; text-align:center; }
+    .summary-svg-wrap { min-height:286px; display:grid; align-items:center; }
+    .summary-svg { display:block; width:100%; height:auto; overflow:visible; }
+    .summary-gridline { stroke:#d5d9de; stroke-width:1; }
+    .summary-axis-label,.summary-row-label { fill:#5d6269; font-family:inherit; font-size:12px; }
+    .summary-bar { fill:#176583; }
+    .summary-bar-value { fill:#fff; font-family:inherit; font-size:12px; font-weight:700; }
+    .summary-legend { display:flex; justify-content:center; gap:14px; margin:0 0 16px; color:#5d6269; font-size:12px; }
+    .summary-legend-item { display:inline-flex; align-items:center; gap:5px; }
+    .summary-legend-swatch { width:9px; height:9px; display:inline-block; background:#176583; }
+    .summary-legend-swatch.letter { background:#ed7133; }
+    .summary-pie-label { fill:#fff; font-family:inherit; font-size:13px; font-weight:700; text-anchor:middle; dominant-baseline:middle; }
+    .summary-empty-label { fill:#6d7782; font-family:inherit; font-size:13px; text-anchor:middle; dominant-baseline:middle; }
+    .summary-recap-heading { margin:0 0 8px; color:#1b1b1b; font-size:16px; font-weight:500; }
+    .summary-recap-table { width:100%; border-collapse:collapse; table-layout:fixed; color:#17191b; }
+    .summary-recap-table th,.summary-recap-table td { padding:7px 10px; border:1px solid #fff; text-align:left; }
+    .summary-recap-table th { color:#fff; background:#176583; font-size:15px; font-weight:700; }
+    .summary-recap-table td { background:#e5e8eb; font-size:14px; }
+    .summary-recap-table tbody tr:nth-child(odd) td { background:#cbd1d7; }
+    .summary-recap-table tbody tr:last-child td { font-weight:700; }
     .stat-card { width:100%; min-height:104px; padding:15px 16px; color:inherit; background:white; border:1px solid var(--line); font:inherit; text-align:left; }
     .stat-card { display:block; }
     .stat-label { display:block; color:var(--navy); font-size:12px; font-weight:800; line-height:1.35; }
@@ -137,7 +159,7 @@
     @keyframes session-progress { 0% { transform:translateX(-110%); } 100% { transform:translateX(290%); } }
     .access-denied { max-width:520px; margin:10vh auto; padding:32px; border:1px solid var(--line); background:white; text-align:center; }
     @media(max-width:980px) { .app-layout{grid-template-columns:190px minmax(0,1fr)} .stats{grid-template-columns:repeat(2,minmax(0,1fr))} }
-    @media(max-width:700px) { .topbar{height:60px;padding:0 14px}.session-loading{min-height:calc(100vh - 60px)}.session-loading-card{padding:28px 22px}.brand-sub{display:none}.user-chip{display:none}.app-layout{display:block}.sidebar{display:flex;align-items:stretch;gap:4px;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);overflow:auto}.sidebar>.side-label{display:none}.sidebar-profile{flex:0 0 190px;align-self:center;margin:0 8px 0 0;padding:0 12px 0 0;border-right:1px solid var(--line);border-bottom:0}.sidebar-profile .side-label{display:block;margin-bottom:6px}.sidebar-profile-name{font-size:11px}.sidebar-profile-designation,.sidebar-profile-role{font-size:10px}.nav-link{width:auto;min-width:max-content;margin:0;padding:0 10px}.main{padding:22px 13px 36px}.page-head{align-items:flex-start;flex-direction:column}.report-controls{width:100%;justify-content:flex-start}.report-period{width:100%}.date-range{width:100%}.date-range .field{width:50%;min-width:0}.panel-head{align-items:flex-start;flex-direction:column}.chart-scroll{padding:10px}.column-chart{min-width:860px}.column-chart.origin-chart{min-width:1100px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.stats{gap:8px}.stat-card{padding:13px;min-height:77px}.stat-value{font-size:18px}.priority-summary-items{gap:8px;padding:8px 12px}.priority-metric{padding-right:8px}.priority-count{font-size:21px} }
+    @media(max-width:700px) { .topbar{height:60px;padding:0 14px}.session-loading{min-height:calc(100vh - 60px)}.session-loading-card{padding:28px 22px}.brand-sub{display:none}.user-chip{display:none}.app-layout{display:block}.sidebar{display:flex;align-items:stretch;gap:4px;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);overflow:auto}.sidebar>.side-label{display:none}.sidebar-profile{flex:0 0 190px;align-self:center;margin:0 8px 0 0;padding:0 12px 0 0;border-right:1px solid var(--line);border-bottom:0}.sidebar-profile .side-label{display:block;margin-bottom:6px}.sidebar-profile-name{font-size:11px}.sidebar-profile-designation,.sidebar-profile-role{font-size:10px}.nav-link{width:auto;min-width:max-content;margin:0;padding:0 10px}.main{padding:22px 13px 36px}.page-head{align-items:flex-start;flex-direction:column}.report-controls{width:100%;justify-content:flex-start}.report-period{width:100%}.date-range{width:100%}.date-range .field{width:50%;min-width:0}.panel-head{align-items:flex-start;flex-direction:column}.category-type-summary-grid{grid-template-columns:minmax(0,1fr);padding:16px 14px}.summary-svg-wrap{min-height:250px}.chart-scroll{padding:10px}.column-chart{min-width:860px}.column-chart.origin-chart{min-width:1100px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.stats{gap:8px}.stat-card{padding:13px;min-height:77px}.stat-value{font-size:18px}.priority-summary-items{gap:8px;padding:8px 12px}.priority-metric{padding-right:8px} }
     @media(prefers-reduced-motion:reduce) { .session-spinner,.session-progress::after,.summary-count-spinner { animation:none; } .session-progress::after { width:65%; } .report-setting-feedback { transition:none; } }
   </style>
 <script>
@@ -184,14 +206,24 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
     <main class="main">
       <div id="registry-panel" class="view-panel">
         <div class="page-head"><div><p class="eyebrow">DOCUMENT ANALYTICS</p><h1>Analytics Report Summary</h1><p class="page-description">Review document workflow status and priority by received date.</p></div><div class="report-controls"><span id="report-setting-feedback" class="report-setting-feedback" role="status" aria-live="polite"></span><select id="report-period" class="report-period" aria-label="Reporting period"><option value="today">Today</option><option value="week">This week</option><option value="month" selected>This month</option><option value="year">This year</option><option value="custom">Custom date</option></select><div id="custom-date-range" class="date-range hidden"><div class="field"><label for="custom-date-from">From</label><input id="custom-date-from" type="date"></div><div class="field"><label for="custom-date-to">To</label><input id="custom-date-to" type="date"></div></div></div></div>
-        <section class="panel status-summary-panel" aria-labelledby="category-summary-heading">
-          <div class="panel-head"><h2 class="status-summary-heading" id="category-summary-heading">Registry per category summary</h2><button class="secondary status-summary-toggle" id="category-summary-toggle" type="button" aria-expanded="true" aria-controls="category-summary-content"><span class="material-symbols-rounded button-icon" aria-hidden="true">expand_less</span><span class="category-summary-toggle-label">Collapse</span></button></div>
-          <div class="status-summary-content" id="category-summary-content">
-            <div class="stats category-stats" aria-label="Distinct registry control numbers by category">
-              <div class="stat-card"><span class="stat-label">RUSH</span><span class="stat-subtitle">Distinct control numbers</span><strong class="stat-value" id="category-rush-count">0</strong></div>
-              <div class="stat-card"><span class="stat-label">PRIORITY</span><span class="stat-subtitle">Distinct control numbers</span><strong class="stat-value" id="category-priority-count">0</strong></div>
-              <div class="stat-card"><span class="stat-label">ROUTINARY</span><span class="stat-subtitle">Distinct control numbers</span><strong class="stat-value" id="category-routinary-count">0</strong></div>
-              <div class="stat-card"><span class="stat-label">TOTAL</span><span class="stat-subtitle">Distinct control numbers</span><strong class="stat-value" id="category-total-count">0</strong></div>
+        <section class="panel status-summary-panel" aria-labelledby="category-type-summary-heading">
+          <div class="panel-head"><h2 class="status-summary-heading" id="category-type-summary-heading">Summary per category and type</h2><button class="secondary status-summary-toggle" id="category-type-summary-toggle" type="button" aria-expanded="true" aria-controls="category-type-summary-content"><span class="material-symbols-rounded button-icon" aria-hidden="true">expand_less</span><span class="category-type-summary-toggle-label">Collapse</span></button></div>
+          <div class="status-summary-content" id="category-type-summary-content">
+            <div class="category-type-summary-grid">
+              <section class="category-type-summary-block" aria-labelledby="category-summary-chart-heading">
+                <h3 class="summary-chart-heading" id="category-summary-chart-heading">Category of documents</h3>
+                <div class="summary-svg-wrap" id="category-summary-chart" aria-live="polite"></div>
+                <div class="summary-legend"><span class="summary-legend-item"><span class="summary-legend-swatch" aria-hidden="true"></span><span id="category-summary-period-label">This Month</span></span></div>
+                <h3 class="summary-recap-heading">RECAP</h3>
+                <table class="summary-recap-table"><thead><tr><th scope="col">Category</th><th scope="col">Count</th></tr></thead><tbody><tr><td>RUSH</td><td id="category-rush-count">0</td></tr><tr><td>PRIORITY</td><td id="category-priority-count">0</td></tr><tr><td>ROUTINARY</td><td id="category-routinary-count">0</td></tr><tr><td>TOTAL</td><td id="category-total-count">0</td></tr></tbody></table>
+              </section>
+              <section class="category-type-summary-block" aria-labelledby="type-summary-chart-heading">
+                <h3 class="summary-chart-heading" id="type-summary-chart-heading">Type of documents</h3>
+                <div class="summary-svg-wrap" id="type-summary-chart" aria-live="polite"></div>
+                <div class="summary-legend"><span class="summary-legend-item"><span class="summary-legend-swatch" aria-hidden="true"></span>Memo</span><span class="summary-legend-item"><span class="summary-legend-swatch letter" aria-hidden="true"></span>Letter</span></div>
+                <h3 class="summary-recap-heading">RECAP</h3>
+                <table class="summary-recap-table"><thead><tr><th scope="col">Type</th><th scope="col">Count</th></tr></thead><tbody><tr><td>Memo</td><td id="type-memo-count">0</td></tr><tr><td>Letter</td><td id="type-letter-count">0</td></tr><tr><td>TOTAL</td><td id="type-total-count">0</td></tr></tbody></table>
+              </section>
             </div>
           </div>
         </section>
