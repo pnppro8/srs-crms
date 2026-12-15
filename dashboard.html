@@ -65,6 +65,11 @@
     align-items: center;}
     .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:0; }
     .category-stats { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .summary-grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:16px; margin-bottom:21px; }
+    .summary-grid .status-summary-panel { margin:0; }
+    .category-summary-panel { grid-column:span 8; }
+    .type-summary-panel { grid-column:span 4; }
+    .type-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .status-summary-panel { margin-bottom:21px; }
     .status-summary-content { padding:14px 16px 16px; }
     .status-summary-content[hidden] { display:none; }
@@ -196,7 +201,7 @@
     .access-denied { min-height:calc(100vh - 68px); display:grid; place-items:center; padding:24px; }
     .access-denied-card { width:min(520px,100%); padding:32px; border:1px solid var(--line); background:white; text-align:center; }
     @media(max-width:980px) { .app-layout{grid-template-columns:190px minmax(0,1fr)} .stats{grid-template-columns:repeat(2,minmax(0,1fr))} }
-    @media(max-width:700px) { .topbar{height:60px;padding:0 14px}.session-loading{min-height:calc(100vh - 60px)}.access-denied{min-height:calc(100vh - 60px)}.session-loading-card{padding:28px 22px}.brand-sub{display:none}.user-chip{display:none}.app-layout{display:block}.sidebar{display:flex;align-items:stretch;gap:4px;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);overflow:auto}.sidebar>.side-label{display:none}.sidebar-profile{flex:0 0 190px;align-self:center;margin:0 8px 0 0;padding:0 12px 0 0;border-right:1px solid var(--line);border-bottom:0}.sidebar-profile .side-label{display:block;margin-bottom:6px}.sidebar-profile-name{font-size:11px}.sidebar-profile-designation,.sidebar-profile-role{font-size:10px}.nav-link{width:auto;min-width:max-content;margin:0;padding:0 10px}.main{padding:22px 13px 36px}.page-head{align-items:flex-start;flex-direction:column}.page-head .primary{width:100%}.panel-head{align-items:flex-start;flex-direction:column}.table-wrap{padding:9px}.registry-filter-toolbar{align-items:stretch;flex-direction:column}.registry-page-length .dt-length{display:flex;align-items:center;justify-content:flex-start}.registry-filter-actions{align-items:stretch;flex-direction:column}.registry-table-filters{align-items:stretch;flex-direction:column;margin-left:0}.registry-filter-field{align-items:flex-start;flex-direction:column;white-space:normal}.registry-filter-field select,.registry-filter-field input{width:100%;min-width:0}.registry-filter-buttons{justify-content:flex-end;flex-wrap:wrap}.registry-advanced-filters{align-items:stretch;flex-direction:row;gap:8px}.registry-advanced-filter-fields{align-items:stretch;flex-direction:column}.registry-advanced-filter-fields .registry-filter-field{width:100%}.registry-filter-close{align-self:flex-start}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.stats{gap:8px}.stat-card{padding:13px;min-height:77px}.stat-value{font-size:18px} }
+    @media(max-width:700px) { .topbar{height:60px;padding:0 14px}.session-loading{min-height:calc(100vh - 60px)}.access-denied{min-height:calc(100vh - 60px)}.session-loading-card{padding:28px 22px}.brand-sub{display:none}.user-chip{display:none}.app-layout{display:block}.sidebar{display:flex;align-items:stretch;gap:4px;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);overflow:auto}.sidebar>.side-label{display:none}.sidebar-profile{flex:0 0 190px;align-self:center;margin:0 8px 0 0;padding:0 12px 0 0;border-right:1px solid var(--line);border-bottom:0}.sidebar-profile .side-label{display:block;margin-bottom:6px}.sidebar-profile-name{font-size:11px}.sidebar-profile-designation,.sidebar-profile-role{font-size:10px}.nav-link{width:auto;min-width:max-content;margin:0;padding:0 10px}.main{padding:22px 13px 36px}.page-head{align-items:flex-start;flex-direction:column}.page-head .primary{width:100%}.panel-head{align-items:flex-start;flex-direction:column}.summary-grid{grid-template-columns:minmax(0,1fr)}.category-summary-panel,.type-summary-panel{grid-column:1}.table-wrap{padding:9px}.registry-filter-toolbar{align-items:stretch;flex-direction:column}.registry-page-length .dt-length{display:flex;align-items:center;justify-content:flex-start}.registry-filter-actions{align-items:stretch;flex-direction:column}.registry-table-filters{align-items:stretch;flex-direction:column;margin-left:0}.registry-filter-field{align-items:flex-start;flex-direction:column;white-space:normal}.registry-filter-field select,.registry-filter-field input{width:100%;min-width:0}.registry-filter-buttons{justify-content:flex-end;flex-wrap:wrap}.registry-advanced-filters{align-items:stretch;flex-direction:row;gap:8px}.registry-advanced-filter-fields{align-items:stretch;flex-direction:column}.registry-advanced-filter-fields .registry-filter-field{width:100%}.registry-filter-close{align-self:flex-start}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.stats{gap:8px}.stat-card{padding:13px;min-height:77px}.stat-value{font-size:18px} }
     @media(prefers-reduced-motion:reduce) { .session-spinner,.session-progress::after,.registry-loader,.summary-count-spinner { animation:none; } .session-progress::after { width:65%; } .report-setting-feedback { transition:none; } }
   </style>
 <script>
@@ -243,7 +248,8 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
     <main class="main">
       <div id="registry-panel" class="view-panel">
         <div class="page-head"><div><p class="eyebrow">DOCUMENT CONTROL</p><h1>Document registry</h1><p class="page-description">Register documents and follow their movement, ownership, and current status.</p></div><div class="report-controls"><span id="report-setting-feedback" class="report-setting-feedback" role="status" aria-live="polite"></span><select id="report-period" class="report-period" aria-label="Reporting period"><option value="today">Today</option><option value="week">This week</option><option value="month" selected>This month</option><option value="year">This year</option><option value="custom">Custom date</option></select><div id="custom-date-range" class="date-range hidden"><div class="field"><label for="custom-date-from">From</label><input id="custom-date-from" type="date"></div><div class="field"><label for="custom-date-to">To</label><input id="custom-date-to" type="date"></div></div></div></div>
-        <section class="panel status-summary-panel" aria-labelledby="category-summary-heading">
+        <div class="summary-grid">
+        <section class="panel status-summary-panel category-summary-panel" aria-labelledby="category-summary-heading">
           <div class="panel-head">
             <h2 class="status-summary-heading" id="category-summary-heading">Registry per category summary</h2>
             <button class="secondary status-summary-toggle" id="category-summary-toggle" type="button" aria-expanded="true" aria-controls="category-summary-content"><span class="material-symbols-rounded button-icon" aria-hidden="true">expand_less</span><span class="category-summary-toggle-label">Collapse</span></button>
@@ -257,6 +263,19 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
             </div>
           </div>
         </section>
+        <section class="panel status-summary-panel type-summary-panel" aria-labelledby="type-summary-heading">
+          <div class="panel-head">
+            <h2 class="status-summary-heading" id="type-summary-heading">Type of documents</h2>
+            <button class="secondary status-summary-toggle" id="type-summary-toggle" type="button" aria-expanded="true" aria-controls="type-summary-content"><span class="material-symbols-rounded button-icon" aria-hidden="true">expand_less</span><span class="type-summary-toggle-label">Collapse</span></button>
+          </div>
+          <div class="status-summary-content" id="type-summary-content">
+            <div class="stats type-stats" aria-label="Distinct registry control numbers by document type">
+              <button class="stat-card" type="button" data-type-filter="Memo" aria-pressed="false" aria-label="Filter registry by type: Memo"><span class="stat-label">Memo</span><span class="stat-subtitle">Distinct control numbers</span><strong class="stat-value" id="type-memo-count">0</strong></button>
+              <button class="stat-card" type="button" data-type-filter="Letter" aria-pressed="false" aria-label="Filter registry by type: Letter"><span class="stat-label">Letter</span><span class="stat-subtitle">Distinct control numbers</span><strong class="stat-value" id="type-letter-count">0</strong></button>
+            </div>
+          </div>
+        </section>
+        </div>
         <section class="panel status-summary-panel" aria-labelledby="status-summary-heading">
           <div class="panel-head">
             <h2 class="status-summary-heading" id="status-summary-heading">Registry status summary</h2>
@@ -300,6 +319,9 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
                 <label class="registry-filter-field" for="status-filter">Current status
                   <select id="status-filter"><option value="">All statuses</option><option>Received</option><option>Forwarded to Concerned Office</option><option>Returned to Originating Office for Correction</option><option>Received by Concerned Office</option><option>Returned Corrected / Resubmitted</option><option>For Further Action / Follow-up</option><option>Completed / Closed</option><option>Pending</option></select>
                 </label>
+                <label class="registry-filter-field" for="type-filter">Type
+                  <select id="type-filter"><option value="">All document types</option><option>Memo</option><option>Letter</option></select>
+                </label>
                 <label class="registry-filter-field" for="origin-office-filter">Originating Office
                   <select id="origin-office-filter"><option value="">All originating offices</option></select>
                 </label>
@@ -309,7 +331,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
               </div>
               <button class="registry-filter-close" id="close-more-filters" type="button" aria-label="Close more filters" title="Close more filters"><span class="material-symbols-rounded" aria-hidden="true">close</span></button>
             </div>
-            <table id="registry-table" class="display"><thead><tr><th>Date Received</th><th>Time Received</th><th>Category</th><th>From / Originating Office</th><th>Subject / Description</th><th>Control No.</th><th>Receiving Office</th><th>Received By</th><th>Current Status</th><th>Action</th></tr></thead><tbody></tbody></table>
+            <table id="registry-table" class="display"><thead><tr><th>Date Received</th><th>Time Received</th><th>Type</th><th>Category</th><th>From / Originating Office</th><th>Subject / Description</th><th>Control No.</th><th>Receiving Office</th><th>Received By</th><th>Current Status</th><th>Action</th></tr></thead><tbody></tbody></table>
           </div>
         </section>
       </div>
@@ -710,12 +732,13 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
     }
     function setSummaryCardsLoading(loading) {
       summaryCardsLoading = loading;
-      document.querySelectorAll('#category-summary-content,#status-summary-content').forEach((panel) => {
+      document.querySelectorAll('#category-summary-content,#type-summary-content,#status-summary-content').forEach((panel) => {
         panel.setAttribute('aria-busy', String(loading));
       });
       if (!loading) return;
       [
         'category-rush-count','category-priority-count','category-routinary-count','category-total-count',
+        'type-memo-count','type-letter-count',
         'stat-received','stat-forwarded','stat-returned-origin','stat-received-concerned',
         'stat-resubmitted','stat-follow-up','stat-completed','stat-pending',
       ].forEach((id) => {
@@ -748,6 +771,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
           order:[[0,'desc']],
           columns:[
             {data:'date'},{data:'time'},
+            {data:'type'},
             {data:'category',render:(value,type)=>{
               if(type!=='display')return value;
               const category=String(value||'').trim();
@@ -802,9 +826,19 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       document.getElementById('category-priority-count').textContent = distinctByCategory.PRIORITY.size;
       document.getElementById('category-routinary-count').textContent = distinctByCategory.ROUTINARY.size;
       document.getElementById('category-total-count').textContent = allControlNumbers.size;
+      const distinctByType = { memo:new Set(), letter:new Set() };
+      (records || []).forEach((record) => {
+        const controlNo = String(record.controlno || '').trim().toLocaleUpperCase();
+        if (!controlNo) return;
+        const type = String(record.type || '').trim().toLowerCase();
+        if (Object.prototype.hasOwnProperty.call(distinctByType, type)) distinctByType[type].add(controlNo);
+      });
+      document.getElementById('type-memo-count').textContent = distinctByType.memo.size;
+      document.getElementById('type-letter-count').textContent = distinctByType.letter.size;
     }
     function applyRegistryTableFilters() {
       const category = document.getElementById('category-filter').value;
+      const type = document.getElementById('type-filter').value;
       const status = document.getElementById('status-filter').value;
       const originOffice = document.getElementById('origin-office-filter').value;
       const receivingOffice = document.getElementById('receiving-office-filter').value;
@@ -815,13 +849,17 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       document.querySelectorAll('.stat-card[data-category-filter]').forEach((card) => {
         card.setAttribute('aria-pressed', String(Boolean(category) && card.dataset.categoryFilter === category));
       });
+      document.querySelectorAll('.stat-card[data-type-filter]').forEach((card) => {
+        card.setAttribute('aria-pressed', String(Boolean(type) && card.dataset.typeFilter === type));
+      });
       if (!table) return;
       const exactMatch = (value) => value ? `^${String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$` : '';
       table.search(search);
-      table.column(2).search(exactMatch(category), true, false);
-      table.column(3).search(exactMatch(originOffice), true, false);
-      table.column(6).search(exactMatch(receivingOffice), true, false);
-      table.column(8).search(exactMatch(status), true, false);
+      table.column(2).search(exactMatch(type), true, false);
+      table.column(3).search(exactMatch(category), true, false);
+      table.column(4).search(exactMatch(originOffice), true, false);
+      table.column(7).search(exactMatch(receivingOffice), true, false);
+      table.column(9).search(exactMatch(status), true, false);
       table.draw();
     }
     function populateOfficeFilter(selectId, placeholder) {
@@ -836,6 +874,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
     }
     document.getElementById('registry-search').addEventListener('input', applyRegistryTableFilters);
     document.getElementById('category-filter').addEventListener('change', applyRegistryTableFilters);
+    document.getElementById('type-filter').addEventListener('change', applyRegistryTableFilters);
     document.getElementById('status-filter').addEventListener('change', applyRegistryTableFilters);
     document.getElementById('origin-office-filter').addEventListener('change', applyRegistryTableFilters);
     document.getElementById('receiving-office-filter').addEventListener('change', applyRegistryTableFilters);
@@ -855,9 +894,25 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       this.querySelector('.material-symbols-rounded').textContent = expanded ? 'expand_more' : 'expand_less';
       this.querySelector('.category-summary-toggle-label').textContent = expanded ? 'Expand' : 'Collapse';
     });
+    document.getElementById('type-summary-toggle').addEventListener('click', function () {
+      const content = document.getElementById('type-summary-content');
+      const expanded = this.getAttribute('aria-expanded') === 'true';
+      content.hidden = expanded;
+      this.setAttribute('aria-expanded', String(!expanded));
+      this.querySelector('.material-symbols-rounded').textContent = expanded ? 'expand_more' : 'expand_less';
+      this.querySelector('.type-summary-toggle-label').textContent = expanded ? 'Expand' : 'Collapse';
+    });
     document.querySelectorAll('.stat-card[data-category-filter]').forEach((card) => {
       card.addEventListener('click', function () {
         document.getElementById('category-filter').value = this.dataset.categoryFilter;
+        applyRegistryTableFilters();
+      });
+    });
+    document.querySelectorAll('.stat-card[data-type-filter]').forEach((card) => {
+      card.addEventListener('click', function () {
+        document.getElementById('type-filter').value = this.dataset.typeFilter;
+        document.getElementById('registry-advanced-filters').hidden = false;
+        document.getElementById('more-filters-toggle').setAttribute('aria-expanded', 'true');
         applyRegistryTableFilters();
       });
     });
@@ -871,6 +926,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
     });
     document.getElementById('clear-registry-filters').addEventListener('click', function () {
       document.getElementById('category-filter').value = '';
+      document.getElementById('type-filter').value = '';
       document.getElementById('status-filter').value = '';
       document.getElementById('origin-office-filter').value = '';
       document.getElementById('receiving-office-filter').value = '';
