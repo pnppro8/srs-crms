@@ -65,7 +65,7 @@
     align-items: center;}
     .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:0; }
     .category-stats { grid-template-columns:repeat(4,minmax(0,1fr)); }
-    .summary-grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:16px; margin-bottom:21px; }
+    .summary-grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); align-items:start; gap:16px; margin-bottom:21px; }
     .summary-grid .status-summary-panel { margin:0; }
     .category-summary-panel { grid-column:span 8; }
     .type-summary-panel { grid-column:span 4; }
@@ -687,6 +687,9 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       const related=controlKey?registryRecords.filter((item)=>String(item.controlno||'').trim().toLocaleLowerCase()===controlKey):[];
       const events=(related.length?related:[record]).map((item,index)=>({item,index,time:registryRecordTimestamp(item)})).sort((a,b)=>a.time-b.time||a.index-b.index).map(({item})=>item);
       const latest=events[events.length-1]||record;
+      const documentType=String(latest.type||record.type||'').trim();
+      const normalizedType=documentType.toLowerCase();
+      document.getElementById('record-details-title').textContent=normalizedType==='memo'?'Memo details':(normalizedType==='letter'?'Letter details':'Document details');
       detailText('details-subject',latest.subjectdescription,'Untitled document');
       detailText('details-control',controlNo,'No control number');
       detailText('details-category',latest.category,'Uncategorized');
