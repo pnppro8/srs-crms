@@ -831,14 +831,14 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       document.querySelectorAll('.nav-link').forEach((link)=>link.classList.toggle('active',Boolean(link.dataset.panel==='registry-panel')));
     }));
 
-    document.getElementById('category-summary-toggle').addEventListener('click',function(){
-      const content=document.getElementById('category-summary-content');
-      const expanded=this.getAttribute('aria-expanded')==='true';
-      content.hidden=expanded;
-      this.setAttribute('aria-expanded',String(!expanded));
-      this.querySelector('.material-symbols-rounded').textContent=expanded?'expand_more':'expand_less';
-      this.querySelector('.category-summary-toggle-label').textContent=expanded?'Expand':'Collapse';
-    });
+    // document.getElementById('category-summary-toggle').addEventListener('click',function(){
+    //   const content=document.getElementById('category-summary-content');
+    //   const expanded=this.getAttribute('aria-expanded')==='true';
+    //   content.hidden=expanded;
+    //   this.setAttribute('aria-expanded',String(!expanded));
+    //   this.querySelector('.material-symbols-rounded').textContent=expanded?'expand_more':'expand_less';
+    //   this.querySelector('.category-summary-toggle-label').textContent=expanded?'Expand':'Collapse';
+    // });
     document.getElementById('status-summary-toggle').addEventListener('click',function(){
       const content=document.getElementById('status-summary-content');
       const expanded=this.getAttribute('aria-expanded')==='true';
