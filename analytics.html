@@ -66,7 +66,7 @@
     .status-summary-content[hidden] { display:none; }
     .status-summary-heading { margin:0; color:var(--navy); font-size:14px; font-weight:800; }
     .status-summary-toggle { min-width:112px; justify-content:center; gap:7px; }
-    .category-type-summary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(18px,3vw,38px); padding:20px 22px 24px; }
+    /* .category-type-summary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(18px,3vw,38px); padding:20px 22px 24px; }
     .category-type-summary-block { min-width:0; }
     .summary-chart-heading { margin:0 0 8px; color:#5d6269; font-size:18px; font-weight:500; text-align:center; }
     .summary-svg-wrap { min-height:286px; display:grid; align-items:center; }
@@ -87,7 +87,7 @@
     .summary-recap-table th { color:#fff; background:#176583; font-size:15px; font-weight:700; }
     .summary-recap-table td { background:#e5e8eb; font-size:14px; }
     .summary-recap-table tbody tr:nth-child(odd) td { background:#cbd1d7; }
-    .summary-recap-table tbody tr:last-child td { font-weight:700; }
+    .summary-recap-table tbody tr:last-child td { font-weight:700; } */
     .stat-card { width:100%; min-height:104px; padding:15px 16px; color:inherit; background:white; border:1px solid var(--line); font:inherit; text-align:left; }
     .stat-card { display:block; }
     .stat-label { display:block; color:var(--navy); font-size:12px; font-weight:800; line-height:1.35; }
@@ -210,7 +210,15 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
           <div class="panel-head"><h2 class="status-summary-heading" id="category-type-summary-heading">Summary per category and type</h2><button class="secondary status-summary-toggle" id="category-type-summary-toggle" type="button" aria-expanded="true" aria-controls="category-type-summary-content"><span class="material-symbols-rounded button-icon" aria-hidden="true">expand_less</span><span class="category-type-summary-toggle-label">Collapse</span></button></div>
           <div class="status-summary-content" id="category-type-summary-content">
             <div class="category-type-summary-grid">
-              <section class="category-type-summary-block" aria-labelledby="category-summary-chart-heading">
+       <section class="panel status-summary-panel" aria-labelledby="category-summary-heading">
+          <div class="panel-head"><h2 class="status-summary-heading" id="category-summary-heading">Registry per category summary</h2><button class="secondary status-summary-toggle" id="category-summary-toggle" type="button" aria-expanded="true" aria-controls="category-summary-content"><span class="material-symbols-rounded button-icon" aria-hidden="true">expand_less</span><span class="category-summary-toggle-label">Collapse</span></button></div>
+          <div class="status-summary-content" id="category-summary-content">
+            <div class="stats category-stats" aria-label="Distinct registry control numbers by category">
+              <div class="stat-card"><span class="stat-label">RUSH</span><span class="stat-subtitle">Distinct control numbers</span><strong class="stat-value" id="category-rush-count">0</strong></div>
+              <div class="stat-card"><span class="stat-label">PRIORITY</span><span class="stat-subtitle">Distinct control numbers</span><strong class="stat-value" id="category-priority-count">0</strong></div>
+              <div class="stat-card"><span class="stat-label">ROUTINARY</span><span class="stat-subtitle">Distinct control numbers</span><strong class="stat-value" id="category-routinary-count">0</strong></div>
+              <div class="stat-card"><span class="stat-label">TOTAL</span><span class="stat-subtitle">Distinct control numbers</span><strong class="stat-value" id="category-total-count">0</strong></div>
+              <!-- <section class="category-type-summary-block" aria-labelledby="category-summary-chart-heading">
                 <h3 class="summary-chart-heading" id="category-summary-chart-heading">Category of documents</h3>
                 <div class="summary-svg-wrap" id="category-summary-chart" aria-live="polite"></div>
                 <div class="summary-legend"><span class="summary-legend-item"><span class="summary-legend-swatch" aria-hidden="true"></span><span id="category-summary-period-label">This Month</span></span></div>
@@ -223,7 +231,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
                 <div class="summary-legend"><span class="summary-legend-item"><span class="summary-legend-swatch" aria-hidden="true"></span>Memo</span><span class="summary-legend-item"><span class="summary-legend-swatch letter" aria-hidden="true"></span>Letter</span></div>
                 <h3 class="summary-recap-heading">RECAP</h3>
                 <table class="summary-recap-table"><thead><tr><th scope="col">Type</th><th scope="col">Count</th></tr></thead><tbody><tr><td>Memo</td><td id="type-memo-count">0</td></tr><tr><td>Letter</td><td id="type-letter-count">0</td></tr><tr><td>TOTAL</td><td id="type-total-count">0</td></tr></tbody></table>
-              </section>
+              </section> -->
             </div>
           </div>
         </section>
@@ -302,7 +310,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
   </dialog>
   <div id="access-denied" class="access-denied hidden"><h1>Session expired</h1><p>Your session is no longer valid. Please sign in again.</p><button class="primary" id="return-login" type="button">Return to login</button></div>
   <script>
-    const API_URL = 'https://waf.pnppro8-dev.workers.dev';
+    const API_URL = 'https://waf.pnppro8.workers.dev';
     const token = sessionStorage.getItem('auth_token') || '';
     const fingerprint = sessionStorage.getItem('auth_fingerprint') || '';
     let IDLE_TIMEOUT_MS = 3 * 60 * 1000;
