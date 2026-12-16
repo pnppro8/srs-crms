@@ -292,13 +292,16 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
           <div class="panel-head"><h2 class="status-summary-heading" id="status-summary-heading">Registry status summary</h2><button class="secondary status-summary-toggle" id="status-summary-toggle" type="button" aria-expanded="true" aria-controls="status-summary-content"><span class="material-symbols-rounded button-icon" aria-hidden="true">expand_less</span><span class="status-summary-toggle-label">Collapse</span></button></div>
           <div class="status-summary-content" id="status-summary-content">
             <div class="stats" aria-label="Registry counts by status">
-              <button class="stat-card" type="button" data-status-filter="Received" aria-pressed="false" aria-label="Filter analytics by status: Received"><span class="stat-label">Received</span><span class="stat-subtitle">For Initial Action</span><strong class="stat-value" id="stat-received">0</strong></button>
-              <button class="stat-card" type="button" data-status-filter="Forwarded to Concerned Office" aria-pressed="false" aria-label="Filter analytics by status: Forwarded to Concerned Office"><span class="stat-label">Forwarded to Concerned Office</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-forwarded">0</strong></button>
-              <button class="stat-card" type="button" data-status-filter="Returned to Originating Office for Correction" aria-pressed="false" aria-label="Filter analytics by status: Returned to Originating Office for Correction"><span class="stat-label">Returned to Originating Office</span><span class="stat-subtitle">for Correction</span><strong class="stat-value" id="stat-returned-origin">0</strong></button>
-              <button class="stat-card" type="button" data-status-filter="Received by Concerned Office" aria-pressed="false" aria-label="Filter analytics by status: Received by Concerned Office"><span class="stat-label">Received by Concerned Office</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-received-concerned">0</strong></button>
-              <button class="stat-card" type="button" data-status-filter="Returned Corrected / Resubmitted" aria-pressed="false" aria-label="Filter analytics by status: Returned Corrected / Resubmitted"><span class="stat-label">Returned Corrected</span><span class="stat-subtitle">/ Resubmitted</span><strong class="stat-value" id="stat-resubmitted">0</strong></button>
-              <button class="stat-card" type="button" data-status-filter="For Further Action / Follow-up" aria-pressed="false" aria-label="Filter analytics by status: For Further Action / Follow-up"><span class="stat-label">For Further Action</span><span class="stat-subtitle">/ Follow-up</span><strong class="stat-value" id="stat-follow-up">0</strong></button>
-              <button class="stat-card" type="button" data-status-filter="Completed / Closed" aria-pressed="false" aria-label="Filter analytics by status: Completed / Closed"><span class="stat-label">Completed</span><span class="stat-subtitle">/ Closed</span><strong class="stat-value" id="stat-completed">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Received by OSRS" aria-pressed="false" aria-label="Filter analytics by status: Received by OSRS"><span class="stat-label">Received by OSRS</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-received-by-osrs">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Received from OSRS" aria-pressed="false" aria-label="Filter analytics by status: Received from OSRS"><span class="stat-label">Received from OSRS</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-received-from-osrs">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Forwarded to OCRS" aria-pressed="false" aria-label="Filter analytics by status: Forwarded to OCRS"><span class="stat-label">Forwarded to OCRS</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-forwarded-ocrs">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Forwarded to ODRO" aria-pressed="false" aria-label="Filter analytics by status: Forwarded to ODRO"><span class="stat-label">Forwarded to ODRO</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-forwarded-odro">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Forwarded to ODRDA" aria-pressed="false" aria-label="Filter analytics by status: Forwarded to ODRDA"><span class="stat-label">Forwarded to ODRDA</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-forwarded-odrda">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Forwarded to ORD" aria-pressed="false" aria-label="Filter analytics by status: Forwarded to ORD"><span class="stat-label">Forwarded to ORD</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-forwarded-ord">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Returned to Originating Office for Correction" aria-pressed="false" aria-label="Filter analytics by status: Returned to Originating Office for Correction"><span class="stat-label">Returned to Originating Office for Correction</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-returned-origin">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Returned Corrected / Resubmitted" aria-pressed="false" aria-label="Filter analytics by status: Returned Corrected / Resubmitted"><span class="stat-label">Returned Corrected / Resubmitted</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-resubmitted">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="For Further Action / Follow-up" aria-pressed="false" aria-label="Filter analytics by status: For Further Action / Follow-up"><span class="stat-label">For Further Action / Follow-up</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-follow-up">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Completed / Closed" aria-pressed="false" aria-label="Filter analytics by status: Completed / Closed"><span class="stat-label">Completed / Closed</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-completed">0</strong></button>
               <button class="stat-card" type="button" data-status-filter="Pending" aria-pressed="false" aria-label="Filter analytics by status: Pending"><span class="stat-label">Pending</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-pending">0</strong></button>
             </div>
           </div>
@@ -707,10 +710,13 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       }
 
       const statusCards=[
-        ['stat-received','Received'],
-        ['stat-forwarded','Forwarded to Concerned Office'],
+        ['stat-received-by-osrs','Received by OSRS'],
+        ['stat-received-from-osrs','Received from OSRS'],
+        ['stat-forwarded-ocrs','Forwarded to OCRS'],
+        ['stat-forwarded-odro','Forwarded to ODRO'],
+        ['stat-forwarded-odrda','Forwarded to ODRDA'],
+        ['stat-forwarded-ord','Forwarded to ORD'],
         ['stat-returned-origin','Returned to Originating Office for Correction'],
-        ['stat-received-concerned','Received by Concerned Office'],
         ['stat-resubmitted','Returned Corrected / Resubmitted'],
         ['stat-follow-up','For Further Action / Follow-up'],
         ['stat-completed','Completed / Closed'],
@@ -872,10 +878,13 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       const categoryRows=categories.map(item=>({label:item.label,value:item.set.size}));
       const typeRows=types.map(item=>({label:item.label,value:item.set.size}));
       const statusDefinitions=[
-        ['Received','Received'],['Forwarded to Concerned Office','Forwarded to Concerned Office'],
+        ['Received by OSRS','Received by OSRS'],['Received from OSRS','Received from OSRS'],
+        ['Forwarded to OCRS','Forwarded to OCRS'],['Forwarded to ODRO','Forwarded to ODRO'],
+        ['Forwarded to ODRDA','Forwarded to ODRDA'],['Forwarded to ORD','Forwarded to ORD'],
         ['Returned to Originating Office for Correction','Returned to Originating Office for Correction'],
-        ['Received by Concerned Office','Received by Concerned Office'],['Returned Corrected / Resubmitted','Returned Corrected / Resubmitted'],
-        ['For Further Action / Follow-up','For Further Action / Follow-up'],['Completed / Closed','Completed / Closed'],['Pending','Pending'],
+        ['Returned Corrected / Resubmitted','Returned Corrected / Resubmitted'],
+        ['For Further Action / Follow-up','For Further Action / Follow-up'],
+        ['Completed / Closed','Completed / Closed'],['Pending','Pending'],
       ];
       const statusCounts=new Map();records.forEach(record=>{const key=String(record.status||'').trim().toLowerCase();statusCounts.set(key,(statusCounts.get(key)||0)+1)});
       const statusRows=statusDefinitions.map(([label])=>({label,value:statusCounts.get(label.toLowerCase())||0}));
@@ -949,7 +958,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       summaryCardsLoading=loading;
       document.querySelectorAll('#category-summary-content,#status-summary-content').forEach((panel)=>panel.setAttribute('aria-busy',String(loading)));
       if(!loading)return;
-      ['category-rush-count','category-priority-count','category-routinary-count','category-total-count','stat-received','stat-forwarded','stat-returned-origin','stat-received-concerned','stat-resubmitted','stat-follow-up','stat-completed','stat-pending'].forEach((id)=>{
+      ['category-rush-count','category-priority-count','category-routinary-count','category-total-count','stat-received-by-osrs','stat-received-from-osrs','stat-forwarded-ocrs','stat-forwarded-odro','stat-forwarded-odrda','stat-forwarded-ord','stat-returned-origin','stat-resubmitted','stat-follow-up','stat-completed','stat-pending'].forEach((id)=>{
         const count=document.getElementById(id);
         if(!count)return;
         const spinner=document.createElement('span');

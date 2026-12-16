@@ -303,13 +303,16 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
           </div>
           <div class="status-summary-content" id="status-summary-content">
             <div class="stats" aria-label="Registry counts by status">
-              <button class="stat-card" type="button" data-status-filter="Received" aria-pressed="false" aria-label="Filter registry by status: Received"><span class="stat-label">Received</span><span class="stat-subtitle">For Initial Action</span><strong class="stat-value" id="stat-received">0</strong></button>
-              <button class="stat-card" type="button" data-status-filter="Forwarded to Concerned Office" aria-pressed="false" aria-label="Filter registry by status: Forwarded to Concerned Office"><span class="stat-label">Forwarded to Concerned Office</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-forwarded">0</strong></button>
-              <button class="stat-card" type="button" data-status-filter="Returned to Originating Office for Correction" aria-pressed="false" aria-label="Filter registry by status: Returned to Originating Office for Correction"><span class="stat-label">Returned to Originating Office</span><span class="stat-subtitle">for Correction</span><strong class="stat-value" id="stat-returned-origin">0</strong></button>
-              <button class="stat-card" type="button" data-status-filter="Received by Concerned Office" aria-pressed="false" aria-label="Filter registry by status: Received by Concerned Office"><span class="stat-label">Received by Concerned Office</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-received-concerned">0</strong></button>
-              <button class="stat-card" type="button" data-status-filter="Returned Corrected / Resubmitted" aria-pressed="false" aria-label="Filter registry by status: Returned Corrected / Resubmitted"><span class="stat-label">Returned Corrected</span><span class="stat-subtitle">/ Resubmitted</span><strong class="stat-value" id="stat-resubmitted">0</strong></button>
-              <button class="stat-card" type="button" data-status-filter="For Further Action / Follow-up" aria-pressed="false" aria-label="Filter registry by status: For Further Action / Follow-up"><span class="stat-label">For Further Action</span><span class="stat-subtitle">/ Follow-up</span><strong class="stat-value" id="stat-follow-up">0</strong></button>
-              <button class="stat-card" type="button" data-status-filter="Completed / Closed" aria-pressed="false" aria-label="Filter registry by status: Completed / Closed"><span class="stat-label">Completed</span><span class="stat-subtitle">/ Closed</span><strong class="stat-value" id="stat-completed">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Received by OSRS" aria-pressed="false" aria-label="Filter registry by status: Received by OSRS"><span class="stat-label">Received by OSRS</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-received-by-osrs">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Received from OSRS" aria-pressed="false" aria-label="Filter registry by status: Received from OSRS"><span class="stat-label">Received from OSRS</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-received-from-osrs">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Forwarded to OCRS" aria-pressed="false" aria-label="Filter registry by status: Forwarded to OCRS"><span class="stat-label">Forwarded to OCRS</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-forwarded-ocrs">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Forwarded to ODRO" aria-pressed="false" aria-label="Filter registry by status: Forwarded to ODRO"><span class="stat-label">Forwarded to ODRO</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-forwarded-odro">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Forwarded to ODRDA" aria-pressed="false" aria-label="Filter registry by status: Forwarded to ODRDA"><span class="stat-label">Forwarded to ODRDA</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-forwarded-odrda">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Forwarded to ORD" aria-pressed="false" aria-label="Filter registry by status: Forwarded to ORD"><span class="stat-label">Forwarded to ORD</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-forwarded-ord">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Returned to Originating Office for Correction" aria-pressed="false" aria-label="Filter registry by status: Returned to Originating Office for Correction"><span class="stat-label">Returned to Originating Office for Correction</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-returned-origin">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Returned Corrected / Resubmitted" aria-pressed="false" aria-label="Filter registry by status: Returned Corrected / Resubmitted"><span class="stat-label">Returned Corrected / Resubmitted</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-resubmitted">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="For Further Action / Follow-up" aria-pressed="false" aria-label="Filter registry by status: For Further Action / Follow-up"><span class="stat-label">For Further Action / Follow-up</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-follow-up">0</strong></button>
+              <button class="stat-card" type="button" data-status-filter="Completed / Closed" aria-pressed="false" aria-label="Filter registry by status: Completed / Closed"><span class="stat-label">Completed / Closed</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-completed">0</strong></button>
               <button class="stat-card" type="button" data-status-filter="Pending" aria-pressed="false" aria-label="Filter registry by status: Pending"><span class="stat-label">Pending</span><span class="stat-subtitle">&nbsp;</span><strong class="stat-value" id="stat-pending">0</strong></button>
             </div>
           </div>
@@ -337,7 +340,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
             <div class="registry-advanced-filters" id="registry-advanced-filters" hidden>
               <div class="registry-advanced-filter-fields">
                 <label class="registry-filter-field" for="status-filter">Current status
-                  <select id="status-filter"><option value="">All statuses</option><option>Received</option><option>Forwarded to Concerned Office</option><option>Returned to Originating Office for Correction</option><option>Received by Concerned Office</option><option>Returned Corrected / Resubmitted</option><option>For Further Action / Follow-up</option><option>Completed / Closed</option><option>Pending</option></select>
+                  <select id="status-filter"><option value="">All statuses</option><option>Received by OSRS</option><option>Received from OSRS</option><option>Forwarded to OCRS</option><option>Forwarded to ODRO</option><option>Forwarded to ODRDA</option><option>Forwarded to ORD</option><option>Returned to Originating Office for Correction</option><option>Returned Corrected / Resubmitted</option><option>For Further Action / Follow-up</option><option>Completed / Closed</option><option>Pending</option></select>
                 </label>
                 <label class="registry-filter-field" for="type-filter">Type
                   <select id="type-filter"><option value="">All document types</option><option>Memo</option><option>Letter</option></select>
@@ -409,7 +412,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
           <div class="field full"><label for="record-subject">Subject / description</label><textarea id="record-subject" rows=3 maxlength="1000" required></textarea></div>
           <div class="field"><label for="record-date">Date received/released</label><input id="record-date" type="date" required></div>
           <div class="field"><label for="record-time">Time received/released</label><input id="record-time" type="time" required></div>
-          <div class="field"><label for="record-status">Current status</label><select id="record-status" required><option selected value="">Select status</option><option>Received</option><option>Forwarded to Concerned Office</option><option>Returned to Originating Office for Correction</option><option>Received by Concerned Office</option><option>Returned Corrected / Resubmitted</option><option>For Further Action / Follow-up</option><option>Completed / Closed</option><option>Pending</option></select></div>
+          <div class="field"><label for="record-status">Current status</label><select id="record-status" required><option selected value="">Select status</option><option>Received by OSRS</option><option>Received from OSRS</option><option>Forwarded to OCRS</option><option>Forwarded to ODRO</option><option>Forwarded to ODRDA</option><option>Forwarded to ORD</option><option>Returned to Originating Office for Correction</option><option>Returned Corrected / Resubmitted</option><option>For Further Action / Follow-up</option><option>Completed / Closed</option><option>Pending</option></select></div>
           <div class="field"><label for="record-receivedby">Received by</label><input id="record-receivedby" maxlength="160" required></div>
           <div class="field"><label for="record-origin">From / originating office</label><select id="record-origin" required disabled><option value="">Loading offices…</option></select></div>
           <div class="field"><label for="record-receiving">Receiving office</label><select id="record-receiving" required disabled><option value="">Loading offices…</option></select></div>
@@ -752,7 +755,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
         const meta=document.createElement('div'); meta.className='timeline-details';
         appendTimelineMeta(meta,'Received by',item.receivedby);
         const status=String(item.currentstatus||'').trim().toLowerCase();
-        const originatingStatuses=['received','returned corrected / resubmitted','for further action / follow-up','completed / closed','pending'];
+        const originatingStatuses=['received by osrs','returned corrected / resubmitted','for further action / follow-up','completed / closed','pending'];
         const officeLabel=originatingStatuses.includes(status)?'Originating Office':'Receiving Office';
         const officeValue=officeLabel==='Originating Office'
           ?officeDisplayName(item.fromoriginatingoffice||item.originatingoffice)
@@ -781,7 +784,8 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       [
         'category-rush-count','category-priority-count','category-routinary-count','category-total-count',
         'type-memo-count','type-letter-count',
-        'stat-received','stat-forwarded','stat-returned-origin','stat-received-concerned',
+        'stat-received-by-osrs','stat-received-from-osrs','stat-forwarded-ocrs','stat-forwarded-odro',
+        'stat-forwarded-odrda','stat-forwarded-ord','stat-returned-origin',
         'stat-resubmitted','stat-follow-up','stat-completed','stat-pending',
       ].forEach((id) => {
         const count = document.getElementById(id);
@@ -839,10 +843,13 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
         statusCounts.set(status,(statusCounts.get(status)||0)+1);
       });
       const statusCards = [
-        ['stat-received','Received'],
-        ['stat-forwarded','Forwarded to Concerned Office'],
+        ['stat-received-by-osrs','Received by OSRS'],
+        ['stat-received-from-osrs','Received from OSRS'],
+        ['stat-forwarded-ocrs','Forwarded to OCRS'],
+        ['stat-forwarded-odro','Forwarded to ODRO'],
+        ['stat-forwarded-odrda','Forwarded to ODRDA'],
+        ['stat-forwarded-ord','Forwarded to ORD'],
         ['stat-returned-origin','Returned to Originating Office for Correction'],
-        ['stat-received-concerned','Received by Concerned Office'],
         ['stat-resubmitted','Returned Corrected / Resubmitted'],
         ['stat-follow-up','For Further Action / Follow-up'],
         ['stat-completed','Completed / Closed'],
@@ -1051,8 +1058,8 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       const origin=document.getElementById('record-origin');
       const receiving=document.getElementById('record-receiving');
       const srsValue=getSrsOfficeValue();
-      const receivingAtSrs=['received','returned corrected / resubmitted','for further action / follow-up','completed / closed','pending'].includes(status);
-      const originatingAtSrs=['forwarded to concerned office','returned to originating office for correction','received by concerned office'].includes(status);
+      const receivingAtSrs=['received by osrs','returned corrected / resubmitted','for further action / follow-up','completed / closed','pending'].includes(status);
+      const originatingAtSrs=['received from osrs','forwarded to ocrs','forwarded to odro','forwarded to odrda','forwarded to ord','returned to originating office for correction'].includes(status);
       if(!status){origin.value='';receiving.value='';}
       else if(receivingAtSrs){if(force||!receiving.value)receiving.value=srsValue;}
       else if(originatingAtSrs){
