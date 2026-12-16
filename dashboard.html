@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eff7ff">
-  <title>Dashboard | Document Registry and Monitoring System</title>
+  <title>Dashboard | Communication Registry and Monitoring System</title>
   <link rel="stylesheet" href="https://cdn.datatables.net/3.1.6/css/dataTables.dataTables.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -189,7 +189,8 @@
     .timeline-empty { padding:20px; border:1px dashed #cbd9e8; color:var(--muted); font-size:12px; text-align:center; }
     @media(max-width:600px) { .timeline-entry{grid-template-columns:90px minmax(0,1fr)}.timeline-date{padding-right:12px}.timeline-card{margin-left:12px;padding:12px}.record-details-dialog .dialog-body{padding:16px} }
     .danger:disabled { cursor:wait; opacity:.65; }
-    .session-loading { min-height:calc(100vh - 68px); display:grid; place-items:center; padding:24px; background:#f2f7fc; }
+    .session-loading { position:fixed; inset:68px 0 0; z-index:1500; min-height:0; display:grid; place-items:center; padding:24px; background:#f2f7fc; }
+    @media(max-width:700px) { .session-loading { inset:60px 0 0; } }
     .session-loading-card { width:min(390px,100%); padding:32px 28px 28px; border:1px solid var(--line); background:#fff; box-shadow:0 16px 42px rgba(29,76,122,.10); text-align:center; }
     .session-spinner { display:block; width:38px; height:38px; margin:0 auto; border:3px solid #dceafb; border-top-color:var(--blue); border-radius:50%; animation:session-spin .8s linear infinite; }
     .session-loading-title { margin:17px 0 5px; color:var(--navy); font-size:15px; font-weight:800; }
@@ -205,25 +206,44 @@
     @media(prefers-reduced-motion:reduce) { .session-spinner,.session-progress::after,.registry-loader,.summary-count-spinner { animation:none; } .session-progress::after { width:65%; } .report-setting-feedback { transition:none; } }
   </style>
 <script>
+window.sessionPageReady = false;
 window.TURNSTILE_VERIFICATION = new Promise(resolve => { window.resolveTurnstileVerification = resolve; });
 window.TURNSTILE_READY = Promise.all([window.TURNSTILE_VERIFICATION, document.readyState === 'loading' ? new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true })) : Promise.resolve()]);
-window.submit404Report = function (token) { window.turnstileResponseToken = token; window.resolveTurnstileVerification(token); };
+window.submit404Report = function (token) {
+  window.turnstileResponseToken = token;
+  window.resolveTurnstileVerification(token);
+  window.hideTurnstileWidget();
+  const app = document.getElementById('app-layout');
+  const denied = document.getElementById('access-denied');
+  if (window.sessionPageReady || (app && !app.classList.contains('hidden')) || (denied && !denied.classList.contains('hidden'))) { window.sessionPageReady=true; return; }
+  document.getElementById('loading-view')?.classList.remove('hidden');
+  const showSessionStatus = function () {
+    document.getElementById('loading-view')?.classList.remove('hidden');
+    const title = document.querySelector('.session-loading-title');
+    const copy = document.querySelector('.session-loading-copy');
+    if (title) title.textContent = 'Verifying session';
+    if (copy) copy.textContent = 'We check your sign-in and role before opening protected registry records.';
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showSessionStatus, { once: true });
+  else showSessionStatus();
+};
 window.hideTurnstileWidget = function () { const widget = document.querySelector('.cf-turnstile'); if (widget) widget.hidden = true; };
-const turnstileStyle = document.createElement('style'); turnstileStyle.textContent = '.cf-turnstile{position:fixed;z-index:2000;right:20px;bottom:20px}.cf-turnstile[hidden]{display:none!important}'; document.head.appendChild(turnstileStyle);
+const turnstileStyle = document.createElement('style'); turnstileStyle.textContent = '.cf-turnstile{position:fixed;z-index:2000;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%)}.cf-turnstile[hidden]{display:none!important}'; document.head.appendChild(turnstileStyle);
 </script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script src="assets/js/system-status-cache.js"></script>
 </head>
 <body>
 <div class="cf-turnstile" data-sitekey="0x4AAAAAAGvB1Anxe3fBcuCq" data-action="drms_session" data-callback="submit404Report"></div>
   <header class="topbar">
-    <div class="brand"><img src="assets/images/PRO8.png"/><div><p class="brand-title">Document Registry and Monitoring System</p><p class="brand-sub">Document traceability. Clear accountability.</p></div></div>
+    <div class="brand"><img src="assets/images/PRO8.png"/><div><p class="brand-title">Communication Registry and Monitoring System</p><p class="brand-sub">Document traceability. Clear accountability.</p></div></div>
     <div class="top-actions"><span class="user-chip" id="user-chip">Checking session…</span><button class="logout" id="logout-button" type="button" disabled><span class="material-symbols-rounded button-icon" aria-hidden="true">logout</span> Log out</button></div>
   </header>
-  <main id="loading-view" class="session-loading" role="status" aria-live="polite" aria-busy="true">
+  <main id="loading-view" class="session-loading hidden" role="status" aria-live="polite" aria-busy="true">
     <div class="session-loading-card">
       <span class="session-spinner" aria-hidden="true"></span>
-      <p class="session-loading-title">Checking services</p>
-      <p class="session-loading-copy">Complete Cloudflare verification to continue to your dashboard.</p>
+      <p class="session-loading-title">Verifying session</p>
+      <p class="session-loading-copy">We check your sign-in and role before opening protected registry records.</p>
       <div class="session-progress" aria-hidden="true"></div>
     </div>
   </main>
@@ -433,7 +453,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
   <div id="access-denied" class="access-denied hidden"><div class="access-denied-card"><h1>Session expired</h1><p>Your session is no longer valid. Please sign in again.</p><button class="primary" id="return-login" type="button">Return to login</button></div></div>
   <script src="https://cdn.datatables.net/3.1.6/js/dataTables.js"></script>
   <script>
-    const API_URL = 'https://waf.pnppro8-dev.workers.dev';
+    const API_URL = 'https://waf.pnppro8.workers.dev';
     const token = sessionStorage.getItem('auth_token') || '';
     const fingerprint = sessionStorage.getItem('auth_fingerprint') || '';
     let IDLE_TIMEOUT_MS = 3 * 60 * 1000;
@@ -454,6 +474,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
     let deleteInProgress = false;
     let idleTimer = null;
     let warningCountdownTimer = null;
+    let idleTimerVersion = 0;
     let isLoggingOut = false;
 
     function encodeBase64(value) {
@@ -464,16 +485,24 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
     }
     async function api(action, fields = {}) {
       await window.TURNSTILE_READY;
-      const requestFields = action === 'session' && !window.turnstileSessionSubmitted ? { turnstile: window.turnstileResponseToken || '', ...fields } : fields;
-      if (action === 'session') window.turnstileSessionSubmitted = true;
-      const payload = Object.fromEntries(Object.entries({ action, token, fingerprint, ...requestFields }).map(([key, value]) => [key, encodeBase64(value)]));
+      const wireAction = action;
+      const wireFields = fields;
+      const requestFields = wireAction === 'systemStatus' && !window.turnstileSessionSubmitted ? { turnstile: window.turnstileResponseToken || '', ...wireFields } : wireFields;
+      if (wireAction === 'systemStatus') window.turnstileSessionSubmitted = true;
+      const payload = Object.fromEntries(Object.entries({ action: wireAction, token, fingerprint, ...requestFields }).map(([key, value]) => [key, encodeBase64(value)]));
       const response = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload),
         redirect: 'follow',
       });
-      return response.json();
+      const result = await response.json();
+      if (wireAction === 'systemStatus' && result.success) {
+        window.writeCachedSystemStatus?.(result);
+        const server = result.server || {};
+        return { ...result, ...server, user: server.session?.user, records: server.session?.records || [] };
+      }
+      return result;
     }
     function syncReportPeriodVisibility() {
       const custom = document.getElementById('report-period').value === 'custom';
@@ -504,12 +533,12 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       }
       syncReportPeriodVisibility();
     }
-    async function loadReportPeriodSetting() {
+    async function loadReportPeriodSetting(systemPeriod) {
       const versionAtStart = reportSettingVersion;
       try {
-        const result = await api('reportSetting', { operation: 'get' });
-        if (!result.success || versionAtStart !== reportSettingVersion) return;
-        savedReportPeriod = String(result.period || 'today').trim().toLowerCase();
+        const settings = window.readCachedSystemStatus?.()?.settings || {};
+        if (versionAtStart !== reportSettingVersion) return;
+        savedReportPeriod = String(systemPeriod || settings.Data_source_setting || 'today').trim().toLowerCase();
         applySavedReportSetting(savedReportPeriod);
       } catch (error) {
         console.error('Could not load the saved reporting period:', error);
@@ -537,7 +566,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       document.getElementById('custom-date-to').disabled = true;
       reportSettingMessage('Saving reporting period…');
       try {
-        const result = await api('reportSetting', { operation: 'set', period: requestedPeriod });
+        const result = await api('systemStatus', { operation: 'setReportPeriod', period: requestedPeriod, includeRecords: 'false' });
         if (!result.success) throw new Error(result.message || 'Could not save the reporting period.');
         savedReportPeriod = requestedPeriod;
         await refreshRegistry();
@@ -578,10 +607,12 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       };
       Object.entries(values).forEach(([key,value])=>sessionStorage.setItem(key,String(value)));
     }
-    function goToLogin() { clearSession(); window.location.assign('index.html'); }
-    async function logoutAndRedirect() {
+    function goToLogin() { clearSession(); window.location.replace('index.html'); }
+    function logoutAndRedirect() {
       if (isLoggingOut) return;
       isLoggingOut = true;
+      window.sessionPageReady = true;
+      idleTimerVersion += 1;
       clearTimeout(idleTimer);
       clearInterval(warningCountdownTimer);
       warningCountdownTimer=null;
@@ -593,25 +624,32 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
         logoutButton.setAttribute('aria-busy','true');
         logoutButton.innerHTML='<span class="material-symbols-rounded button-icon spin" aria-hidden="true">progress_activity</span> Logging out…';
       }
-      try { await api('logout'); } catch (error) { console.error('Could not invalidate the server session:', error); }
-      goToLogin();
+      const email = currentUser?.email || sessionStorage.getItem('user_email') || '';
+      clearSession();
+      let redirected=false;
+      const finishLogout=()=>{if(redirected)return;redirected=true;clearSession();window.location.replace('index.html')};
+      window.setTimeout(finishLogout,1200);
+      api('logout',{email}).catch(error=>console.error('Could not invalidate the server session:',error)).finally(finishLogout);
     }
     function resetIdleTimer() {
       if (!currentUser || isLoggingOut) return;
+      idleTimerVersion += 1;
+      const timerVersion = idleTimerVersion;
       clearTimeout(idleTimer);
       clearInterval(warningCountdownTimer);
       warningCountdownTimer=null;
       const warningDialog=document.getElementById('idle-warning-dialog');
       if(warningDialog.open)warningDialog.close();
-      idleTimer = setTimeout(showIdleWarning, IDLE_TIMEOUT_MS);
+      idleTimer = setTimeout(()=>{if(timerVersion===idleTimerVersion)showIdleWarning(timerVersion)}, IDLE_TIMEOUT_MS);
     }
-    function showIdleWarning() {
-      if(!currentUser||isLoggingOut)return;
+    function showIdleWarning(timerVersion=idleTimerVersion) {
+      if(!currentUser||isLoggingOut||timerVersion!==idleTimerVersion)return;
       const dialog=document.getElementById('idle-warning-dialog');
       let secondsRemaining=15;
       document.getElementById('idle-warning-countdown').textContent=String(secondsRemaining);
       dialog.showModal();
       warningCountdownTimer=window.setInterval(()=>{
+        if(timerVersion!==idleTimerVersion||isLoggingOut){clearInterval(warningCountdownTimer);warningCountdownTimer=null;return}
         secondsRemaining-=1;
         document.getElementById('idle-warning-countdown').textContent=String(Math.max(0,secondsRemaining));
         if(secondsRemaining<=0){
@@ -622,11 +660,12 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       },1000);
     }
     function startIdleTimeout() {
-      if (!currentUser || isLoggingOut) return;
-      clearTimeout(idleTimer);
-      idleTimer=setTimeout(showIdleWarning,IDLE_TIMEOUT_MS);
+      resetIdleTimer();
     }
-    document.getElementById('keep-session-button').addEventListener('click',resetIdleTimer);
+    function keepSessionAlive(){if(!currentUser||isLoggingOut)return;resetIdleTimer()}
+    document.getElementById('keep-session-button').addEventListener('click',keepSessionAlive);
+    function handleSessionActivity(){if(!currentUser||isLoggingOut||document.getElementById('idle-warning-dialog').open)return;resetIdleTimer()}
+    ['pointermove','pointerdown','keydown','click','touchstart','wheel'].forEach(type=>document.addEventListener(type,handleSessionActivity,{passive:true,capture:true}));
     document.getElementById('idle-warning-dialog').addEventListener('cancel',(event)=>event.preventDefault());
     function showFeedback(id, text, success = false) {
       const box = document.getElementById(id); box.textContent = text;
@@ -784,7 +823,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
             }},
             {data:'origin'},{data:'subject'},{data:'control'},{data:'receiving'},{data:'receivedBy'},
             {data:'status',render:(value)=>`<span class="status-badge">${escapeHtml(value)}</span>`},
-            {data:null,orderable:false,searchable:false,render:(_v,_t,row)=>`<div class="row-actions"><button class="row-action" data-action="view" data-id="${escapeHtml(row.id)}"><span class="material-symbols-rounded button-icon" aria-hidden="true">visibility</span>View</button><button class="row-action" data-action="edit" data-id="${escapeHtml(row.id)}"><span class="material-symbols-rounded button-icon" aria-hidden="true">edit</span>Edit</button><button class="row-action delete" data-action="delete" data-id="${escapeHtml(row.id)}"><span class="material-symbols-rounded button-icon" aria-hidden="true">delete</span>Delete</button></div>`},
+            {data:null,orderable:false,searchable:false,render:(_v,_t,row)=>{const canEdit=String(currentUser?.roleName||currentUser?.role||'').trim().toLowerCase()==='user';return `<div class="row-actions"><button class="row-action" data-action="view" data-id="${escapeHtml(row.id)}"><span class="material-symbols-rounded button-icon" aria-hidden="true">visibility</span>View</button>${canEdit?`<button class="row-action" data-action="edit" data-id="${escapeHtml(row.id)}"><span class="material-symbols-rounded button-icon" aria-hidden="true">edit</span>Edit</button><button class="row-action delete" data-action="delete" data-id="${escapeHtml(row.id)}"><span class="material-symbols-rounded button-icon" aria-hidden="true">delete</span>Delete</button>`:''}</div>`}},
           ],
         });
       }
@@ -953,6 +992,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       const fullName = String(user.name || [user.firstName, user.middleName, user.lastName, user.qualifier].filter(Boolean).join(' ')).trim();
       const role = String(user.roleName || user.role || user.userRole || 'User').trim();
       applyRoleMenus(role);
+      document.getElementById('add-record-button').classList.toggle('hidden', role.toLowerCase() !== 'user');
       document.getElementById('sidebar-profile-label').textContent = `${role || 'User'} Profile`.toLocaleUpperCase();
       document.getElementById('sidebar-profile-name').textContent = (fullName || user.email || 'User').toLocaleUpperCase();
       document.getElementById('sidebar-profile-designation').textContent = user.designation || '';
@@ -1024,8 +1064,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
     }
     async function loadProfileOptions() {
       try {
-        const result=await api('dropdowns');
-        if(!result.success)throw new Error(result.message||'Could not load profile options.');
+        const result=window.readCachedSystemStatus?.()?.dropdowns||{};
         rankOptions=Array.isArray(result.ranks)?result.ranks:[];
         officeOptions=Array.isArray(result.offices)?result.offices:[];
         populateOfficeFilter('origin-office-filter','All originating offices');
@@ -1096,7 +1135,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       }
 
       try {
-        const result = await api('session');
+        const result = await api('systemStatus', { includeRecords: 'true' });
         if (!result.success || !result.user) {
           goToLogin();
           return;
@@ -1106,14 +1145,16 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
         cacheUserSession(currentUser);
         fillProfile(currentUser);
         renderRegistry(result.records || []);
-        loadReportPeriodSetting();
+        await loadReportPeriodSetting(result.settings?.Data_source_setting);
         document.getElementById('logout-button').disabled = false;
         document.getElementById('loading-view').classList.add('hidden');
         document.getElementById('app-layout').classList.remove('hidden');
+        window.sessionPageReady=true;
         startIdleTimeout();
         loadProfileOptions();        
       } catch (error) {
         console.error('Session verification failed:', error);
+        window.sessionPageReady=true;
         document.getElementById('loading-view').classList.add('hidden');
         document.querySelector('#access-denied h1').textContent = 'Unable to verify session';
         document.querySelector('#access-denied p').textContent = 'The session could not be checked. Check your connection and sign in again.';
@@ -1122,9 +1163,10 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
     }
     function switchPanel(panelId) {
       document.querySelectorAll('.view-panel').forEach((panel)=>panel.classList.toggle('hidden',panel.id!==panelId));
-      document.querySelectorAll('.nav-link').forEach((link)=>link.classList.toggle('active',link.dataset.panel===panelId));
+      document.querySelectorAll('.nav-link').forEach((link)=>link.classList.toggle('active',Boolean(panelId && link.dataset.panel && link.dataset.panel===panelId)));
     }
     document.querySelectorAll('.nav-link').forEach((button)=>button.addEventListener('click',()=>{
+      if (button.tagName==='A') return;
       if (button.dataset.placeholderMenu !== undefined) return;
       if (button.dataset.dialog) {
         document.querySelectorAll('.nav-link').forEach((link)=>link.classList.toggle('active',link===button));
@@ -1373,7 +1415,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
           const dialog=document.getElementById('profile-dialog');
           if(dialog.open)dialog.close();
         },4000);
-        const session=await api('session');
+        const session=await api('systemStatus', { includeRecords: 'false' });
         if(!session.success||!session.user){goToLogin();return;}
         currentUser=session.user;
         cacheUserSession(currentUser);

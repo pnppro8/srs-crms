@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eff7ff">
   <meta name="robots" content="noindex">
-  <title>Page not found | DRMS</title>
+  <title>Page not found | CRMS</title>
   <style>
     :root {
       color-scheme: light;
@@ -92,20 +92,13 @@
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
     }
   </style>
-<script>
-window.TURNSTILE_VERIFICATION = new Promise(resolve => { window.resolveTurnstileVerification = resolve; });
-window.hideTurnstileWidget = function () { const widget = document.querySelector('.cf-turnstile'); if (widget) widget.hidden = true; };
-const turnstileStyle = document.createElement('style'); turnstileStyle.textContent = '.cf-turnstile{position:fixed;z-index:2000;right:20px;bottom:20px}.cf-turnstile[hidden]{display:none!important}'; document.head.appendChild(turnstileStyle);
-</script>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" defer></script>
 </head>
 <body>
-<div class="cf-turnstile" data-sitekey="0x4AAAAAAGvB1Anxe3fBcuCq" data-action="404_risk_report" data-callback="submit404Report"></div>
   <main aria-labelledby="page-title">
     <div class="status"><span class="status-mark" aria-hidden="true"></span>Page unavailable</div>
     <h1 aria-label="Error 404">404</h1>
     <h2 id="page-title">We can’t find that page</h2>
-    <p class="copy">The address may be incorrect, or the page may have moved. Return to the DRMS sign-in page to continue.</p>
+    <p class="copy">The address may be incorrect, or the page may have moved. Return to the CRMS sign-in page to continue.</p>
     <div class="actions">
       <a class="button" href="index.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 19-7-7 7-7M5 12h14"/></svg>
@@ -113,95 +106,5 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       </a>
     </div>
   </main>
-  <script>
-    window.submit404Report = async function submit404Report(turnstileToken) {
-      if (!turnstileToken) return;
-      window.resolveTurnstileVerification(turnstileToken);
-      const apiUrl = 'https://waf.pnppro8-dev.workers.dev';
-      const encodeBase64 = function (value) {
-        const bytes = new TextEncoder().encode(String(value ?? ''));
-        let binary = '';
-        bytes.forEach(function (byte) { binary += String.fromCharCode(byte); });
-        return btoa(binary);
-      };
-
-      let ip = '';
-      try {
-        const ipController = new AbortController();
-        const ipTimeout = window.setTimeout(function () { ipController.abort(); }, 3500);
-        try {
-          const ipResponse = await fetch('https://api.ipify.org?format=json', {
-            cache: 'no-store',
-            referrerPolicy: 'no-referrer',
-            signal: ipController.signal,
-          });
-          if (ipResponse.ok) {
-            const ipResult = await ipResponse.json();
-            ip = String(ipResult.ip || '');
-          }
-        } finally {
-          window.clearTimeout(ipTimeout);
-        }
-      } catch (error) {
-        console.warn('Could not look up the client IP for the 404 report:', error);
-      }
-
-      let email = '';
-      try {
-        if (sessionStorage.getItem('auth_token')) email = sessionStorage.getItem('user_email') || '';
-      } catch (error) {
-        // Storage may be unavailable; the report can still be sent without an email.
-      }
-
-      const userAgentData = navigator.userAgentData ? {
-        brands: navigator.userAgentData.brands,
-        mobile: navigator.userAgentData.mobile,
-        platform: navigator.userAgentData.platform,
-      } : null;
-      const headerMetadata = {
-        requestMethod: 'GET',
-        origin: window.location.origin,
-        referer: document.referrer,
-        userAgent: navigator.userAgent,
-        userAgentData: userAgentData,
-        acceptLanguage: (navigator.languages || [navigator.language || '']).join(','),
-        contentType: 'text/html',
-      };
-      const values = {
-        action: 'riskReport',
-        risklevel: 'Low',
-        risktype: 'Invalid URL Request',
-        requestmethod: 'GET',
-        urlrequest: window.location.href,
-        originrequest: window.location.origin,
-        referrer: document.referrer,
-        agents: userAgentData ? JSON.stringify(userAgentData) : navigator.userAgent,
-        headers: JSON.stringify(headerMetadata),
-        date: new Date().toISOString(),
-        email: email,
-        ip: ip,
-        turnstile: turnstileToken,
-      };
-      const payload = Object.fromEntries(Object.entries(values).map(function (entry) {
-        return [entry[0], encodeBase64(entry[1])];
-      }));
-
-      try {
-        const response = await fetch(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload),
-          keepalive: true,
-          redirect: 'follow',
-        });
-        const result = await response.json();
-        if (!response.ok || !result.success) throw new Error(result.message || 'Risk report request failed.');
-      } catch (error) {
-        console.warn('Could not submit the 404 risk report:', error);
-      } finally {
-        window.hideTurnstileWidget();
-      }
-    };
-  </script>
 </body>
 </html>

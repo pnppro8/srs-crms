@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eff7ff">
-  <meta name="description" content="Document Registry and Monitoring System — register, track, and manage documents in one place.">
-  <title>Document Registry and Monitoring System | DRMS</title>
+  <meta name="description" content="Communication Registry and Monitoring System — register, track, and manage documents in one place.">
+  <title>Communication Registry and Monitoring System | CRMS</title>
   <style>
     :root {
       color-scheme: light;
@@ -191,19 +191,19 @@ window.submit404Report = function (token) { window.turnstileResponseToken = toke
 window.hideTurnstileWidget = function () { const widget = document.querySelector('.cf-turnstile'); if (widget) widget.hidden = true; };
 const turnstileStyle = document.createElement('style'); turnstileStyle.textContent = '.cf-turnstile{position:fixed;z-index:2000;right:20px;bottom:20px}.cf-turnstile[hidden]{display:none!important}'; document.head.appendChild(turnstileStyle);
 </script>
+  <script src="assets/js/system-status-cache.js"></script>
   <script src="assets/js/maintenance-guard.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
-  <div class="cf-turnstile" data-sitekey="0x4AAAAAAGvB1Anxe3fBcuCq" data-action="drms_session" data-callback="submit404Report"></div>
   <div class="shell">
     <header class="topbar" aria-label="Agency header">
       <div class="identity">
-        <div class="crest" aria-label="DRMS mark"><img src="assets/images/PRO8.png"/></div>
+        <div class="crest" aria-label="CRMS mark"><img src="assets/images/PRO8.png"/></div>
         <div>
           <p class="agency">DOCUMENT MANAGEMENT WORKSPACE</p>
-          <p class="brand">DRMS</p>
-          <p class="product">Document Registry and Monitoring System</p>
+          <p class="brand">CRMS</p>
+          <p class="product">Communication Registry and Monitoring System</p>
         </div>
       </div>
       <button class="privacy-notice-button" type="button" id="privacyNoticeButton" aria-haspopup="dialog" aria-controls="privacyNoticeDialog">
@@ -244,6 +244,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
               <button class="password-toggle" id="toggle-login-password" type="button" aria-label="Show password" aria-pressed="false" title="Show password"><svg class="icon-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><svg class="icon-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 3 18 18M10.6 6.2A10.8 10.8 0 0 1 12 6c6.1 0 9.5 6 9.5 6a16 16 0 0 1-3.1 3.6M6.2 6.3C3.8 7.8 2.5 12 2.5 12s3.4 6 9.5 6a10.8 10.8 0 0 0 4-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button>
             </div>
             <br/>
+            <div id="login-turnstile" hidden></div>
             <button class="submit login-btn" type="submit">Login <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
             <p id="error-message" class="message d-none" role="status" aria-live="polite"></p>
           </form>
@@ -263,6 +264,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
                 <div class="register-field full"><label class="field-label" for="register-rank">Rank</label><select id="register-rank" name="rank" required disabled><option value="">Loading ranks…</option></select></div>
                 <div class="register-field full"><label class="field-label" for="register-office">Office</label><select id="register-office" name="office" required disabled><option value="">Loading offices…</option></select></div>
               </div>
+              <div id="register-turnstile" hidden></div>
               <div class="register-actions"><button class="submit" type="submit" id="register-submit">Create account</button></div>
               <p id="register-message" class="message d-none" role="status" aria-live="polite"></p>
             </form>
@@ -272,7 +274,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
         </div>
       </section>
     </main>
-    <footer><span>Digital document workflow · traceable from receipt to release</span><span>Document Registry and Monitoring System</span></footer>
+    <footer><span>Digital document workflow · traceable from receipt to release</span><span>Communication Registry and Monitoring System</span></footer>
   </div>
   <dialog class="privacy-dialog" id="privacyNoticeDialog" aria-labelledby="privacyNoticeTitle" tabindex="-1">
     <div class="privacy-dialog-header">
@@ -317,7 +319,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
     </div>
   </dialog>
   <script>
-    const API_URL = 'https://waf.pnppro8-dev.workers.dev/';
+    const API_URL = 'https://waf.pnppro8.workers.dev/';
     const form = document.querySelector('#login-form');
     const emailInput = document.querySelector('#email');
     const password = document.querySelector('#password');
@@ -367,6 +369,57 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       });
       return response.json();
     }
+
+    const actionTurnstileWidgets = new Map();
+    const actionTurnstilePending = new Map();
+    function settleActionTurnstile(containerId, token, error) {
+      const pending = actionTurnstilePending.get(containerId);
+      if (!pending) return;
+      actionTurnstilePending.delete(containerId);
+      window.clearTimeout(pending.timeout);
+      document.getElementById(containerId).hidden = true;
+      if (error) pending.reject(error);
+      else if (token) pending.resolve(token);
+      else pending.reject(new Error('Cloudflare did not return a verification token. Please try again.'));
+    }
+
+    async function requestActionTurnstileToken(containerId) {
+      await window.TURNSTILE_READY;
+      if (!window.turnstile) throw new Error('Cloudflare verification is unavailable. Reload the page and try again.');
+      const container = document.getElementById(containerId);
+      if (!container) throw new Error('Cloudflare verification could not be started.');
+      container.hidden = false;
+
+      return new Promise((resolve, reject) => {
+        const pending = { resolve, reject, timeout: 0 };
+        actionTurnstilePending.set(containerId, pending);
+        pending.timeout = window.setTimeout(() => {
+          settleActionTurnstile(containerId, '', new Error('Cloudflare verification timed out. Please try again.'));
+        }, 120000);
+
+        try {
+          let widgetId = actionTurnstileWidgets.get(containerId);
+          if (widgetId === undefined) {
+            widgetId = window.turnstile.render(container, {
+              sitekey: '0x4AAAAAAGvB1Anxe3fBcuCq',
+              action: 'crms_session',
+              execution: 'execute',
+              appearance: 'interaction-only',
+              callback: token => settleActionTurnstile(containerId, token),
+              'error-callback': () => settleActionTurnstile(containerId, '', new Error('Cloudflare verification failed. Please try again.')),
+              'expired-callback': () => settleActionTurnstile(containerId, '', new Error('Cloudflare verification expired. Please try again.')),
+            });
+            actionTurnstileWidgets.set(containerId, widgetId);
+          } else {
+            window.turnstile.reset(widgetId);
+          }
+          window.turnstile.execute(widgetId);
+        } catch (error) {
+          settleActionTurnstile(containerId, '', new Error('Cloudflare verification could not be started. Please try again.'));
+        }
+      });
+    }
+
     function landingPageForUser(user) {
       const role = String(user?.roleName || user?.role || '').trim().toLowerCase();
       return role === 'administrator' ? 'account.html' : 'dashboard.html';
@@ -376,14 +429,15 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
     const registrationAccessPromise = (async () => {
       const registerLink = document.getElementById('show-register');
       try {
-        const result = await postApi({ action: encodeBase64('registrationStatus') });
-        registrationAllowed = result?.success === true && result.allowRegistration === true;
+        if (window.MAINTENANCE_CHECK_PROMISE && !(await window.MAINTENANCE_CHECK_PROMISE)) return false;
+        const status = typeof window.readCachedSystemStatus === 'function' ? window.readCachedSystemStatus() : null;
+        registrationAllowed = status?.allowRegistration === true;
       } catch (error) {
         console.warn('Could not check account registration settings:', error);
         registrationAllowed = false;
       }
       document.getElementById('register-switch').classList.toggle('d-none', !registrationAllowed);
-      registerLink.classList.toggle('d-none', !registrationAllowed);
+      if (registerLink) registerLink.classList.toggle('d-none', !registrationAllowed);
       return registrationAllowed;
     })();
 
@@ -395,13 +449,15 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
 
       try {
         const result = await postApi({
-          action: encodeBase64('session'),
+          action: encodeBase64('systemStatus'),
+          includeRecords: encodeBase64('false'),
           token: encodeBase64(token),
           fingerprint: encodeBase64(fingerprint),
           turnstile: encodeBase64(window.turnstileResponseToken || ''),
         });
-        if (result?.success) {
-          window.location.replace(landingPageForUser(result.user));
+        const user = result?.server?.session?.user;
+        if (result?.success && user) {
+          window.location.replace(landingPageForUser(user));
           return true;
         }
 
@@ -428,18 +484,22 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
     function setOptions(selectId, items, placeholder) {
       const select = document.getElementById(selectId);
       select.replaceChildren(new Option(placeholder, ''));
-      (items || []).forEach((item) => select.add(new Option(item.name, item.id)));
+      (items || []).forEach((item) => {
+        const label = String(item.name ?? '').trim();
+        if (label) select.add(new Option(label, label));
+      });
       select.disabled = !items || items.length === 0;
     }
 
     let registerOptionsLoaded = false;
     async function loadRegisterOptions() {
       try {
-        const result = await postApi({ action: encodeBase64('dropdowns') });
-        if (!result.success) throw new Error(result.message || 'Could not load registration lists.');
-        setOptions('register-rank', result.ranks, 'Select rank');
-        setOptions('register-office', result.offices, 'Select office');
-        if (!result.ranks.length || !result.offices.length) {
+        const dropdowns = window.readCachedSystemStatus?.()?.dropdowns || {};
+        const ranks = dropdowns.ranks || [];
+        const offices = dropdowns.offices || [];
+        setOptions('register-rank', ranks, 'Select rank');
+        setOptions('register-office', offices, 'Select office');
+        if (!ranks.length || !offices.length) {
           throw new Error('The rank or office list is empty.');
         }
         registerOptionsLoaded = true;
@@ -490,23 +550,25 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
       const button = document.getElementById('register-submit');
       button.disabled = true;
       button.textContent = 'Submitting…';
-      const raw = {
-        action: 'register',
-        email: document.getElementById('register-email').value.trim(),
-        firstname: document.getElementById('register-firstname').value.trim(),
-        middlename: document.getElementById('register-middlename').value.trim(),
-        lastname: document.getElementById('register-lastname').value.trim(),
-        qualifier: document.getElementById('register-qualifier').value.trim(),
-        designation: document.getElementById('register-designation').value.trim(),
-        number: document.getElementById('register-mobile').value.trim(),
-        password: document.getElementById('register-password').value,
-        rank: document.getElementById('register-rank').value,
-        office: document.getElementById('register-office').value,
-        fingerprint: '',
-      };
-      const payload = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, encodeBase64(value)]));
 
       try {
+        const turnstileToken = await requestActionTurnstileToken('register-turnstile');
+        const raw = {
+          action: 'register',
+          email: document.getElementById('register-email').value.trim(),
+          firstname: document.getElementById('register-firstname').value.trim(),
+          middlename: document.getElementById('register-middlename').value.trim(),
+          lastname: document.getElementById('register-lastname').value.trim(),
+          qualifier: document.getElementById('register-qualifier').value.trim(),
+          designation: document.getElementById('register-designation').value.trim(),
+          number: document.getElementById('register-mobile').value.trim(),
+          password: document.getElementById('register-password').value,
+          rank: document.getElementById('register-rank').value,
+          office: document.getElementById('register-office').value,
+          turnstile: turnstileToken,
+          fingerprint: '',
+        };
+        const payload = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, encodeBase64(value)]));
         const result = await postApi(payload);
         showRegisterMessage(result.message || (result.success ? 'Registration submitted.' : 'Registration failed.'), result.success);
         if (result.success) {
@@ -517,7 +579,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
           registerPasswordToggle.title = 'Show password';
         }
       } catch (error) {
-        showRegisterMessage('Could not reach the registration service. Check the Apps Script deployment and CORS settings.');
+        showRegisterMessage(error.message || 'Could not reach the registration service. Check the Apps Script deployment and CORS settings.');
       } finally {
         button.disabled = false;
         button.textContent = 'Create account';
@@ -562,6 +624,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
 
       try {
         await window.TURNSTILE_READY;
+        const turnstileToken = await requestActionTurnstileToken('login-turnstile');
         const client = [
           navigator.userAgent,
           screen.width,
@@ -576,7 +639,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
           password: encodeBase64(rawPassword),
           action: encodeBase64('login'),
           fingerprint: encodeBase64(fingerprint),
-          turnstile: encodeBase64(window.turnstileResponseToken || ''),
+          turnstile: encodeBase64(turnstileToken),
         };
 
         const response = await fetch(API_URL, {
@@ -592,7 +655,7 @@ const turnstileStyle = document.createElement('style'); turnstileStyle.textConte
         button.innerHTML = 'Login <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
         password.value = '';
         message.classList.remove('d-none');
-        showMessage('Could not reach the login service. Check the Apps Script deployment and CORS settings.');
+        showMessage(error.message || 'Could not reach the login service. Check the Apps Script deployment and CORS settings.');
       }
     });
     [emailInput, password].forEach((field) => field.addEventListener('input', () => {

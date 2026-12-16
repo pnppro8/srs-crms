@@ -1,6 +1,8 @@
 (function () {
   // Include this script in the <head> of every application page except maintenance.html.
-  const API_URL = 'https://waf.pnppro8-dev.workers.dev/';
+  const API_URL = 'https://waf.pnppro8.workers.dev/';
+  const cachedStatus = typeof window.readCachedSystemStatus === 'function' ? window.readCachedSystemStatus() : null;
+  if (cachedStatus) window.SYSTEM_STATUS = cachedStatus;
   const root = document.documentElement;
   root.classList.add('maintenance-check-pending');
 
@@ -12,7 +14,7 @@
     '.maintenance-check-panel-left{left:0}',
     '.maintenance-check-panel-right{right:0}',
     '.maintenance-check-content{position:relative;z-index:1;display:grid;justify-items:center;gap:15px;transition:opacity .3s ease,transform .45s ease}',
-    '.maintenance-check-content .cf-turnstile{position:relative!important;right:auto!important;bottom:auto!important;z-index:auto!important}',
+    '.maintenance-check-content .cf-turnstile{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;transform:none!important;justify-self:center;z-index:auto!important}',
     '.maintenance-check-content .cf-turnstile[hidden]{display:none!important}',
     '.maintenance-check-spinner{width:52px;height:52px;border:4px solid #c8ddf5;border-top-color:#1264e8;border-right-color:#1264e8;border-radius:50%;animation:maintenance-check-spin .8s linear infinite}',
     '.maintenance-check-caption{margin:0;color:#234363;font:700 11px/1.4 "Segoe UI",Arial,sans-serif;letter-spacing:1.1px;text-transform:uppercase}',
@@ -47,7 +49,7 @@
   const turnstileWidget = document.createElement('div');
   turnstileWidget.className = 'cf-turnstile';
   turnstileWidget.setAttribute('data-sitekey', '0x4AAAAAAGvB1Anxe3fBcuCq');
-  turnstileWidget.setAttribute('data-action', 'drms_session');
+  turnstileWidget.setAttribute('data-action', 'crms_session');
   turnstileWidget.setAttribute('data-callback', 'maintenanceCheckTurnstileSuccess');
   turnstileWidget.setAttribute('data-error-callback', 'maintenanceCheckTurnstileFailure');
   spinner.hidden = true;
@@ -94,32 +96,42 @@
       spinner.hidden = false;
       caption.hidden = false;
 
-      const controller = new AbortController();
-      const timeout = window.setTimeout(function () { controller.abort(); }, 8000);
-      try {
-        const response = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: btoa('maintenanceStatus'),
-            turnstile: btoa(turnstileToken),
-          }),
-          redirect: 'follow',
-          signal: controller.signal,
-        });
-        if (!response.ok) throw new Error('Maintenance status request failed.');
-        const result = await response.json();
-        if (result && result.success === true && result.maintenanceMode === true) {
-          try { sessionStorage.setItem('maintenance_message', String(result.maintenanceMessage || '')); } catch (error) { /* Storage may be unavailable. */ }
-          window.location.replace('maintenance.html');
-          return false;
+      let result;
+      if (cachedStatus) {
+        await new Promise(function (resolve) { window.setTimeout(resolve, 300); });
+        result = { success: true, server: { settings: cachedStatus.settings } };
+      } else {
+        const controller = new AbortController();
+        const timeout = window.setTimeout(function () { controller.abort(); }, 8000);
+        try {
+          const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: btoa('systemStatus'),
+              turnstile: btoa(turnstileToken),
+            }),
+            redirect: 'follow',
+            signal: controller.signal,
+          });
+          if (!response.ok) throw new Error('System status request failed.');
+          result = await response.json();
+        } finally {
+          window.clearTimeout(timeout);
         }
-        if (!result || result.success !== true || result.maintenanceMode !== false) throw new Error('Maintenance status could not be verified.');
-        await revealCheckedPage();
-        return true;
-      } finally {
-        window.clearTimeout(timeout);
       }
+
+      const settings = result && result.server && result.server.settings;
+      if (!result || result.success !== true || !settings || typeof settings.Maintenance_mode !== 'string' || typeof settings.Allow_registration !== 'string') throw new Error('System status could not be verified.');
+      if (!cachedStatus && typeof window.writeCachedSystemStatus === 'function') window.writeCachedSystemStatus(result);
+      if (String(settings.Maintenance_mode).toLowerCase() === 'true') {
+        try { sessionStorage.setItem('maintenance_message', String(settings.Maintenance_message || '')); } catch (error) { /* Storage may be unavailable. */ }
+        window.location.replace('maintenance.html');
+        return false;
+      }
+      if (String(settings.Maintenance_mode).toLowerCase() !== 'false') throw new Error('System status could not be verified.');
+      await revealCheckedPage();
+      return true;
     } catch (error) {
       console.warn('Could not check maintenance mode:', error);
       window.location.replace('maintenance.html');
